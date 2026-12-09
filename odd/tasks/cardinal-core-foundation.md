@@ -23,7 +23,7 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Forecast: 554 authored additions, above the 400-line review-workload threshold. T1 and T2 are the future stacked-to-main PR slices; only local work-unit commits are authorized now, with no PR, push, or remote delivery.
 
 ## Tasks
-- T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: pending; Risk: none.
+- T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
 - T2 — Execution State domain/event/port contracts and policy/runtime boundaries; S5–S7; inline; implementation and checks complete in worktree; commit: pending; Risk: none (no persisted format or external effects).
 - T3 — Public-API behavior tests and full local verification; S1–S7; inline; complete; closeout commit: pending; RED: initial `node --test` failed on missing Core modules; GREEN: `npm test` passed 13/13; static typecheck unavailable (`tsc` not installed); Risk: none.
 
@@ -35,3 +35,4 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L5: Initial Core implementation and tests are complete. The staged candidate has 554 authored additions and exceeds the 400-line workload threshold; the user’s selected future PR strategy is recorded in L6.
 - L6: The user selected “Stacked to main” for any eventual PRs. Record T1 and T2 as separate reviewable boundaries; do not create or publish PRs without explicit authorization.
 - L7: `gentle-ai review mode status` reported RDD off via global preference; no native review or external action is authorized by this phase.
+- L8: T1 was committed as `0364f75` (`feat(core): add profile and model registries`); T2 remains uncommitted on `feature/core-foundation`.
