@@ -25,7 +25,7 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
 - T2 — Execution State domain/event/port contracts and policy/runtime boundaries; S5–S7; inline; implementation and checks complete; commit: `e0e2970`; Risk: none (no persisted format or external effects).
-- T3 — Public-API behavior tests and full local verification; S1–S7; inline; complete; closeout commit: pending; RED: initial `node --test` failed on missing Core modules; GREEN: `npm test` passed 13/13; static typecheck unavailable (`tsc` not installed); Risk: none.
+- T3 — Public-API behavior tests and full local verification; S1–S7; inline; complete; closeout commit: `2d01689`; RED: initial `node --test` failed on missing Core modules; GREEN: `npm test` passed 13/13; static typecheck unavailable (`tsc` not installed); Risk: none.
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
