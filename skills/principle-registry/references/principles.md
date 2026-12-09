@@ -1,0 +1,26 @@
+# Engineering Principles
+
+- `principle-attack-the-premise` — Challenge an assumption only when evidence could change the problem framing or solution.
+- `principle-foundational-thinking` — Reduce the question to its constraints and derive the behavior from them.
+- `principle-model-the-domain` — Define entities, state, and relationships before choosing data structures.
+- `principle-experience-first` — Prioritize observable user outcomes over internal elegance.
+- `principle-exhaust-the-design-space` — Compare materially different options before committing to one.
+- `principle-redesign-from-first-principles` — Reconsider inherited structure when it prevents the requested outcome.
+- `principle-boundary-discipline` — Keep responsibilities and dependencies inside their intended architectural boundaries.
+- `principle-type-system-discipline` — Encode internal invariants in types and validate untrusted runtime data.
+- `principle-laziness-protocol` — Defer expensive work and context loading until a relevant need is established.
+- `principle-minimize-reader-load` — Prefer names and structure that let a maintainer understand intent quickly.
+- `principle-fix-root-causes` — Correct the causal defect rather than masking a visible symptom.
+- `principle-subtract-before-you-add` — Remove unnecessary work or complexity before introducing another abstraction.
+- `principle-migrate-callers-then-delete-legacy-apis` — Move consumers to the replacement before removing an old contract.
+- `principle-build-the-lever` — Invest in a small mechanism that makes repeated, verified work cheaper.
+- `principle-guard-the-context-window` — Include only context that can change the current decision or verification.
+- `principle-make-operations-idempotent` — Make safe retries produce the same result without duplicating effects.
+- `principle-separate-before-serializing-shared-state` — Define ownership and consistency before persisting shared mutable state.
+- `principle-sequence-verifiable-units` — Order work so each dependency has a clear completion predicate and evidence.
+- `principle-outcome-oriented-execution` — Optimize for the requested result, not activity or tool usage.
+- `principle-never-block-on-the-human` — Avoid unnecessary questions, but stop for consequential ambiguity or required consent.
+- `principle-prove-it-works` — Support completion claims with observable behavior or explicitly name missing proof.
+- `principle-test-behavior-not-implementation` — Assert public outcomes and invariants rather than internal call structure.
+- `principle-explain-the-number` — Show how a metric is derived and which assumptions affect it.
+- `principle-encode-lessons-in-structure` — Turn verified recurring lessons into tests, contracts, or reusable Skills.
