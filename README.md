@@ -33,6 +33,10 @@ The package is not published yet; this command has not been run. Restart OpenCod
 
 After installation, select `cardinal` from the agent picker or use `@cardinal`. CARDINAL does not change OpenCode's `default_agent`.
 
+## Engineering Skills
+
+The package bundles the Engineering Profile's workflow, discovery, research, design, testing, planning, correction, and code-quality Skills. OpenCode discovers the package directory globally; each Skill's description controls when it is offered, so the full catalog is not loaded into every request. The Core SkillRegistry provides deterministic intent-tag and dependency resolution for orchestration consumers. The principle registry is loaded only when a specific decision needs it.
+
 ## Optional MCP configuration
 
 Existing Engram and CodeGraph entries are preserved. A server may be supplied through the plugin options when the package is configured in `opencode.json`:
