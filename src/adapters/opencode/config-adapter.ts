@@ -1,0 +1,158 @@
+import path from "node:path"
+import type {
+  RuntimeAgentRegistration,
+  RuntimeCommandRegistration,
+  RuntimeRegistrationPort,
+  RuntimeSkillSource,
+} from "../../core/ports/runtime-registration.ts"
+import { engineeringProfile } from "../../core/profile/registry.ts"
+import { engineeringInstructions } from "../../profiles/engineering-prompt.ts"
+
+type OpenCodeRecord = Record<string, unknown>
+
+export interface OpenCodeConfig {
+  agent?: OpenCodeRecord
+  command?: OpenCodeRecord
+  skills?: string[] | { paths?: string[]; urls?: string[]; [key: string]: unknown }
+  mcp?: OpenCodeRecord
+  [key: string]: unknown
+}
+
+export interface CardinalPluginOptions {
+  readonly mcp?: Readonly<Record<string, unknown>>
+}
+
+export class OpenCodeConfigAdapter implements RuntimeRegistrationPort {
+  private readonly config: OpenCodeConfig
+  private readonly packageRoot: string
+
+  constructor(config: OpenCodeConfig, packageRoot: string) {
+    this.config = config
+    this.packageRoot = packageRoot
+  }
+
+  registerAgent(agent: RuntimeAgentRegistration): void {
+    const agents = asRecord(this.config.agent)
+    if (!Object.hasOwn(agents, agent.id)) {
+      agents[agent.id] = {
+        description: agent.description,
+        mode: "primary",
+        prompt: agent.instructions,
+      }
+    }
+    this.config.agent = agents
+  }
+
+  registerCommand(command: RuntimeCommandRegistration): void {
+    const commands = asRecord(this.config.command)
+    if (!Object.hasOwn(commands, command.id)) {
+      commands[command.id] = {
+        description: command.description,
+        template: command.template,
+        ...(command.agentId ? { agent: command.agentId } : {}),
+      }
+    }
+    this.config.command = commands
+  }
+
+  registerSkillSource(source: RuntimeSkillSource): void {
+    const location = path.resolve(this.packageRoot, source.location)
+    const skills = this.config.skills
+
+    if (Array.isArray(skills)) {
+      if (!skills.includes(location)) this.config.skills = [...skills, location]
+      return
+    }
+
+    const skillConfig = asRecord(skills)
+    const paths = Array.isArray(skillConfig.paths) ? skillConfig.paths.filter(isString) : []
+    if (!paths.includes(location)) paths.push(location)
+    this.config.skills = { ...skillConfig, paths }
+  }
+
+  registerOptionalMcp(options: CardinalPluginOptions["mcp"]): void {
+    if (!options || !isRecord(options)) return
+
+    const mcp = asRecord(this.config.mcp)
+    const nestedServers = isRecord(mcp.servers) ? { ...mcp.servers } : undefined
+    let changed = false
+
+    for (const [name, server] of Object.entries(options)) {
+      const existsDirectly = Object.hasOwn(mcp, name)
+      const existsInServers = nestedServers ? Object.hasOwn(nestedServers, name) : false
+      if (existsDirectly || existsInServers || !isRecord(server)) continue
+
+      if (nestedServers) nestedServers[name] = server
+      else mcp[name] = server
+      changed = true
+    }
+
+    if (changed) {
+      if (nestedServers) mcp.servers = nestedServers
+      this.config.mcp = mcp
+    }
+  }
+}
+
+const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
+  {
+    id: "cardinal",
+    description: "Route a software-engineering request through CARDINAL.",
+    template: "$ARGUMENTS",
+    agentId: "cardinal",
+  },
+  {
+    id: "cardinal-init",
+    description: "Inspect CARDINAL readiness in the current project without writing files.",
+    template: [
+      "Inspect the current project and report whether CARDINAL project initialization is ready.",
+      "Check for the project-root `specs/` lifecycle directories and `feature-map.yaml` only as read-only observations.",
+      "Do not create or modify files; their formats and lifecycle operations are not implemented yet.",
+      "Do not initialize CodeGraph automatically; treat it as optional.",
+      "Additional user focus: $ARGUMENTS",
+    ].join("\n"),
+    agentId: "cardinal",
+  },
+  {
+    id: "cardinal-status",
+    description: "Report CARDINAL profile and project readiness using observed evidence.",
+    template: [
+      "Report the selected CARDINAL Engineering Profile and available project capabilities.",
+      "Distinguish configured MCP servers from servers you have actually verified as reachable.",
+      "Do not infer project state from another project or write files.",
+      "Additional user focus: $ARGUMENTS",
+    ].join("\n"),
+    agentId: "cardinal",
+  },
+])
+
+const cardinalAgent: RuntimeAgentRegistration = Object.freeze({
+  id: "cardinal",
+  description: `${engineeringProfile.name} Profile orchestrator for software-engineering work.`,
+  instructions: engineeringInstructions,
+})
+
+export function applyCardinalConfig(
+  config: OpenCodeConfig,
+  packageRoot: string,
+  options: CardinalPluginOptions = {},
+): OpenCodeConfig {
+  const adapter = new OpenCodeConfigAdapter(config, packageRoot)
+  adapter.registerAgent(cardinalAgent)
+  for (const command of commands) adapter.registerCommand(command)
+  adapter.registerSkillSource({ id: "engineering-workflow", location: "skills" })
+  adapter.registerOptionalMcp(options.mcp)
+  return config
+}
+
+function asRecord(value: unknown): OpenCodeRecord {
+  return isRecord(value) ? { ...value } : {}
+}
+
+function isRecord(value: unknown): value is OpenCodeRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string"
+}

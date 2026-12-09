@@ -1,0 +1,57 @@
+# CARDINAL for OpenCode
+
+CARDINAL is an Engineering Profile plugin for OpenCode. Its portable core is separate from the OpenCode configuration adapter.
+
+## Local development
+
+Run the dependency-free test suite with:
+
+```sh
+npm test
+```
+
+For isolated local tests on OpenCode 1.19.5, register the package entrypoint as a direct plugin file in an isolated config:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": ["/absolute/path/to/cardinal/index.ts"]
+}
+```
+
+The package-directory discovery probe did not expose the agent in this OpenCode version, so do not use that path as the local verification procedure. The direct entrypoint test registers `cardinal`, its commands, and the bundled Skills without changing `default_agent` or copying Skills into project directories.
+
+## Global installation
+
+After the package is published to the configured npm registry, OpenCode 1.19.5 can install it globally with:
+
+```sh
+opencode plugin opencode-cardinal -g
+```
+
+The package is not published yet; this command has not been run. Restart OpenCode after installing or changing configuration-time plugin files.
+
+After installation, select `cardinal` from the agent picker or use `@cardinal`. CARDINAL does not change OpenCode's `default_agent`.
+
+## Optional MCP configuration
+
+Existing Engram and CodeGraph entries are preserved. A server may be supplied through the plugin options when the package is configured in `opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": [
+    [
+      "opencode-cardinal",
+      {
+        "mcp": {
+          "engram": { "type": "local", "command": ["engram", "mcp"] },
+          "codegraph": { "type": "local", "command": ["codegraph", "serve", "--mcp"] }
+        }
+      }
+    ]
+  ]
+}
+```
+
+MCP entries are optional; CARDINAL does not launch or probe servers during plugin configuration. CodeGraph remains optional and project initialization remains separate from plugin installation.
