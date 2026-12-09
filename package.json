@@ -1,0 +1,9 @@
+{
+  "name": "opencode-cardinal",
+  "version": "0.1.0",
+  "description": "A portable engineering intelligence core for OpenCode",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
