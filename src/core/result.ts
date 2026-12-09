@@ -5,6 +5,8 @@ export type CoreErrorCode =
   | "AMBIGUOUS_MATCH"
   | "MODEL_NOT_FOUND"
   | "INVALID_DEPENDENCY"
+  | "DEPENDENCY_NOT_FOUND"
+  | "DEPENDENCY_CYCLE"
 
 export interface CoreError {
   readonly code: CoreErrorCode
