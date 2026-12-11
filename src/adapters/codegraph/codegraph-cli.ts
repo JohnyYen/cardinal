@@ -169,14 +169,15 @@ class NodeCodeGraphCommandRunner implements CodeGraphCommandRunnerPort {
 
 function normalizeQueryEntry(value: unknown): CodeExplorationEntry | undefined {
   if (!isRecord(value)) return undefined
-  const location = isRecord(value.location) ? value.location : {}
-  const file = value.path ?? value.file ?? location.file ?? location.path
+  const node = isRecord(value.node) ? value.node : value
+  const location = isRecord(node.location) ? node.location : {}
+  const file = node.filePath ?? node.path ?? node.file ?? location.file ?? location.path
   if (typeof file !== "string" || !file.trim()) return undefined
 
-  const line = numberFrom(value.line ?? value.startLine ?? location.line)
-  const symbol = stringFrom(value.name ?? value.symbol)
-  const kind = stringFrom(value.kind)
-  const detail = stringFrom(value.signature ?? value.snippet) ?? [kind, symbol].filter(Boolean).join(" ")
+  const line = numberFrom(node.line ?? node.startLine ?? location.line)
+  const symbol = stringFrom(node.name ?? node.symbol)
+  const kind = stringFrom(node.kind)
+  const detail = stringFrom(node.signature ?? node.snippet) ?? [kind, symbol].filter(Boolean).join(" ")
   return Object.freeze({
     path: file,
     ...(line === undefined ? {} : { line }),

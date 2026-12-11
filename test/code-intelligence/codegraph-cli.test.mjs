@@ -61,7 +61,10 @@ test("normalizes CodeGraph query results", async (t) => {
     query: async () =>
       ok(
         JSON.stringify([
-          { name: "authenticate", kind: "function", path: "src/auth.ts", line: 12 },
+          {
+            node: { name: "authenticate", kind: "function", filePath: "src/auth.ts", startLine: 12 },
+            score: 101,
+          },
           { symbol: "login", file: "src/login.ts", startLine: 4 },
         ]),
       ),
