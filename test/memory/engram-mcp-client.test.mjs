@@ -3,7 +3,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { EngramMcpClient } from "../../src/adapters/engram/mcp-client.ts"
 
-const fixture = fileURLToPath(new URL("../fixtures/fake-engram-mcp.mjs", import.meta.url))
+const fixture = fileURLToPath(new URL("../../fixtures/fake-engram-mcp.mjs", import.meta.url))
 
 test("performs the MCP handshake and returns a tool result", async () => {
   const client = new EngramMcpClient({
