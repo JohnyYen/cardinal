@@ -208,3 +208,5 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L65: CodeGraph was explicitly initialized in the playground only: 4 files and 18 nodes were indexed, and real queries returned normalized symbols. This repository remains unindexed.
 - L66: A real CodeGraph query exposed wrapped `{node: ...}` results that the adapter had not normalized; commit `ffe091a` fixes it and the full suite passed 111/111.
 - L67: Engram read-only identity resolves `cardinal-playground` from `git_root`, but a controlled save was rejected with `unknown_project`; no memory record was created, so no cleanup was needed.
+- L68: npm currently serves only the staging placeholder `opencode-cardinal@0.0.0-stage`; the real `0.1.0` package is not published. Publication was attempted after npm authentication and was blocked by `EOTP` (two-factor one-time password).
+- L69: Package distribution metadata was completed in `69bad9f`: Apache-2.0 `LICENSE`, repository/homepage/bugs, keywords, Node engine, public `publishConfig`, and a `prepublishOnly` test. The full suite passed 111/111 and the offline package contained 76 files.
