@@ -52,6 +52,13 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 47. **S47 — Optional MCP configuration:** Implement PRD §12 and FR-065: register CodeGraph MCP only when explicitly configured or detected, preserve existing entries, and do not start it automatically during plugin load.
 48. **S48 — Evaluation and no duplicate indexer:** Implement PRD §12.7: record precision, coverage, context cost, performance, robustness, relationship quality, and practical utility as evaluation criteria; do not implement a second indexer.
 49. **S49 — Runtime exposure:** Register a CARDINAL CodeGraph command/port while keeping project-local state and avoiding hardcoded machine paths or global config writes.
+50. **S50 — Common application-control contract:** Implement PRD §13.1–§13.2: discover, launch, connect, observe, navigate, interact, verify, capture evidence, and cleanup as capabilities, not a rigid sequence shared by every environment.
+51. **S51 — CLI/TUI adapter:** Implement the PRD §13.3 MVP priority for CLI/TUI: launch a bounded local process, observe its output and exit state, write input, verify an expectation, capture evidence, and clean up the session.
+52. **S52 — UI/Browser adapter boundary:** Implement the PRD §13.3 MVP priority for UI/Browser through an injected browser-driver port, with navigation, interaction, observation, evidence, and cleanup; when no driver is installed, report unavailability without blocking other work.
+53. **S53 — Reserved adapters:** Preserve PRD §13.3: Desktop and Mobile adapters are reserved for later and must not be claimed as implemented.
+54. **S54 — Adapter selection and evidence:** Route sessions to their owning adapter, reject unsupported operations, bound timeouts, and return observable evidence rather than inferred success.
+55. **S55 — Feature Map relationship:** Implement PRD §13.5: Feature Map identifies functionality while Application Control executes and verifies it; neither duplicates the other.
+56. **S56 — Runtime exposure:** Register the CARDINAL Application Control Skill/command and Core exports without importing OpenCode APIs into the Core.
 
 ### Acceptance and checks
 - Core and plugin modules execute under the available Node runtime without third-party installation.
@@ -72,6 +79,8 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - CodeGraph tests use a fake command runner and an in-memory native reader; any real CodeGraph initialization is bounded to a temporary project, never this repository.
 - CodeGraph detection is best-effort: an unavailable CLI or uninitialized project must return a normal fallback result, not throw.
 - The command is resolved from PATH or explicit options; no CodeGraph package becomes a runtime dependency of CARDINAL.
+- CLI/TUI tests spawn only short local Node scripts in temporary directories; browser tests use a fake driver and never open a real browser or network page.
+- Application sessions are bounded and cleaned up; Desktop/Mobile remain unsupported.
 - Test-first applies where a deterministic expected behavior exists: observe RED, implement GREEN, then refactor with tests green. `tsc` is unavailable; runtime tests do not substitute for static type checking.
 
 ### Assumptions
@@ -93,6 +102,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - CodeGraph 1.6.2 is installed; Cardinal has no `.codegraph/` index yet. Integration first implements detection/query/fallback and leaves indexing this repository as an explicit user operation.
 - The MCP server for CodeGraph remains optional and is never started by the plugin at load; its configuration is only added when explicitly provided.
 - Stage 7 is split into bounded work units under the cached stacked-to-main strategy.
+- Stage 8 implements the common contract plus local CLI/TUI and a browser boundary; actual GUI automation depends on an external browser driver that is not installed here.
+- The Cursor `control-ui`/`control-cli` references are not consulted in this local-only phase; no external code is copied.
+- Stage 8 is split into bounded work units under the cached stacked-to-main strategy.
 
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
@@ -124,6 +136,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - T23 — Code-intelligence contracts, native fallback, and fallback tests; S43, S46, S48; inline; complete; commit: `fbb1f52`; Risk: none (in-memory reader).
 - T24 — CodeGraph CLI adapter for detection, status, initialization, and normalized queries with fake-runner tests; S43–S45, S48; inline; complete; commit: `42dbf0d`; Risk: item 5 (local CLI behavior; real init deferred).
 - T25 — Engineering Skill/command, Core exports, full local verification, and task closeout; S47–S49; inline; complete; commit: `482fdeb`; verification: `npm test` 99/99; Risk: item 5 (MCP configuration only, no process start).
+- T26 — Application-control contracts, adapter registry, session routing, and unit tests; S50, S54–S55; inline; complete; commit: `186e432`; Risk: none.
+- T27 — Bounded CLI/TUI process adapter with observation, interaction, evidence, timeout, and cleanup tests; S51, S54; inline; complete; commit: `0131494`; Risk: item 5 (local process lifecycle).
+- T28 — Browser driver boundary, Application Control Skill/command, Core exports, full verification, and task closeout; S52–S56; inline; complete; commit: `3db47e0`; verification: `npm test` 107/107; Risk: item 5 (browser driver unavailable).
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
@@ -177,3 +192,7 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L49: Full local verification passed with `npm test`: 99/99 tests. The native reader test used a temporary directory, and CodeGraph CLI tests used a fake command runner.
 - L50: A real read-only adapter check on this project returned CodeGraph `available: true`, version `1.6.2`, and `initialized: false`. No CodeGraph index was created; `codegraph init` remains an explicit user operation.
 - L51: CodeGraph MCP configuration remains opt-in and is not started during plugin load; real query/init behavior against an indexed project remains an integration check for after the user authorizes indexing.
+- L52: The user selected the installed CARDINAL agent in the current OpenCode instance; the active session now runs under the Engineering Profile. `npm test` passed 99/99. Stage 8 (Application Control) begins locally with no GUI driver, remote action, or external reference code.
+- L53: Application Control work-unit commits: `186e432` (adapter registry/routing), `0131494` (bounded CLI process adapter), and `3db47e0` (browser boundary/Skill/command/Core exports).
+- L54: Full local verification passed with `npm test`: 107/107 tests. CLI sessions ran only short local Node scripts; browser tests used an injected fake driver; no GUI, network page, or external application was opened.
+- L55: Desktop and Mobile remain unimplemented, and the real UI/Browser path remains unverified until a browser driver is installed. The local CLI adapter did verify observation, interaction, evidence, timeout, and cleanup.
