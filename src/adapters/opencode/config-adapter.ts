@@ -148,6 +148,18 @@ const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
     ].join("\n"),
     agentId: "cardinal",
   },
+  {
+    id: "cardinal-codegraph",
+    description: "Detect, query, or explicitly initialize CodeGraph for structural code intelligence.",
+    template: [
+      "Use CodeGraph only when it is available; never make it a requirement for CARDINAL.",
+      "Supported operations: detect availability, read project status, initialize/index on explicit request, explore/query symbols, and fall back to native project tools.",
+      "Do not initialize this project automatically, start MCP servers during plugin load, or hardcode machine-specific paths.",
+      "Prefer the configured CodeGraph MCP tools when present; otherwise use the `codegraph` CLI if available.",
+      "User request: $ARGUMENTS",
+    ].join("\n"),
+    agentId: "cardinal",
+  },
 ])
 
 const cardinalAgent: RuntimeAgentRegistration = Object.freeze({

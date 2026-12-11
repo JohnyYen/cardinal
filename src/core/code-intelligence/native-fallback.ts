@@ -11,7 +11,7 @@ export async function exploreNatively(
   request: CodeExplorationRequest,
   reader: NativeCodeReaderPort,
 ): Promise<CodeIntelligenceResult<readonly CodeExplorationEntry[]>> {
-  const valid = validateRequest(request)
+  const valid = validateCodeExplorationRequest(request)
   if (!valid.ok) return valid
 
   const { projectRoot, query, limit, maxFiles } = valid.value
@@ -62,7 +62,7 @@ export async function exploreNatively(
   return codeIntelligenceSuccess(Object.freeze(entries))
 }
 
-export function validateRequest(
+export function validateCodeExplorationRequest(
   request: CodeExplorationRequest,
 ): CodeIntelligenceResult<Required<Pick<CodeExplorationRequest, "projectRoot" | "query" | "maxFiles" | "limit">>> {
   if (!request || typeof request.projectRoot !== "string" || !request.projectRoot.trim()) {

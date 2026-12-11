@@ -29,6 +29,7 @@ const definitions: readonly SkillDefinition[] = [
   { id: "ai-slop-detection", profileId: "engineering", intentTags: ["code-review", "maintainability"], dependencies: ["show-me-your-work"] },
   { id: "principle-registry", profileId: "engineering", intentTags: ["engineering-principles", "principle-selection"], dependencies: [] },
   { id: "feature-map", profileId: "engineering", intentTags: ["feature-map", "product-functionality", "code-location"], dependencies: ["how"] },
+  { id: "code-intelligence", profileId: "engineering", intentTags: ["codegraph", "code-intelligence", "code-index", "impact-analysis"], dependencies: ["how", "blast-radius"] },
 ]
 
 export const engineeringSkillCatalog: readonly SkillDefinition[] = Object.freeze(

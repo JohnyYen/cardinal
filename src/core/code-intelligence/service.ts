@@ -8,7 +8,7 @@ import {
   type CodeIntelligenceStatus,
   type NativeCodeReaderPort,
 } from "./contracts.ts"
-import { exploreNatively, validateRequest } from "./native-fallback.ts"
+import { exploreNatively, validateCodeExplorationRequest } from "./native-fallback.ts"
 
 export class CodeIntelligenceService {
   private readonly codeGraph?: CodeGraphPort
@@ -78,7 +78,7 @@ export class CodeIntelligenceService {
   }
 
   async explore(request: CodeExplorationRequest): Promise<CodeIntelligenceResult<CodeExplorationResult>> {
-    const valid = validateRequest(request)
+    const valid = validateCodeExplorationRequest(request)
     if (!valid.ok) return valid
     const normalized: CodeExplorationRequest = Object.freeze({
       projectRoot: valid.value.projectRoot,
