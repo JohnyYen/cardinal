@@ -37,6 +37,10 @@ After installation, select `cardinal` from the agent picker or use `@cardinal`. 
 
 The package bundles the Engineering Profile's workflow, discovery, research, design, testing, planning, correction, and code-quality Skills. OpenCode discovers the package directory globally; each Skill's description controls when it is offered, so the full catalog is not loaded into every request. The Core SkillRegistry provides deterministic intent-tag and dependency resolution for orchestration consumers. The principle registry is loaded only when a specific decision needs it.
 
+## Feature Map
+
+The project-root `feature-map.yaml` is a compact functional index: each feature lists its certainty plus references to entrypoints, components, rules, flows, and verifications. The `feature-map` Skill supports `create`, `query`, `update`, and `validate`. It complements CodeGraph rather than replacing it; neither is mandatory for the other.
+
 ## Optional MCP configuration
 
 Existing Engram and CodeGraph entries are preserved. A server may be supplied through the plugin options when the package is configured in `opencode.json`:

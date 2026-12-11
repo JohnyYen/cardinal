@@ -136,6 +136,18 @@ const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
     ].join("\n"),
     agentId: "cardinal",
   },
+  {
+    id: "cardinal-feature-map",
+    description: "Maintain the CARDINAL functional index in feature-map.yaml.",
+    template: [
+      "Use the project-root `feature-map.yaml` as a compact functional index of the product.",
+      "Supported operations: create, query, update, and validate.",
+      "Keep certainty explicit as confirmed, inferred, or pending, and preserve references to components, entrypoints, rules, flows, and verifications.",
+      "Do not duplicate source documentation or require CodeGraph; use it only when available.",
+      "User request: $ARGUMENTS",
+    ].join("\n"),
+    agentId: "cardinal",
+  },
 ])
 
 const cardinalAgent: RuntimeAgentRegistration = Object.freeze({
