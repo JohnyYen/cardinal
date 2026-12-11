@@ -45,4 +45,5 @@ Return the operation, matching or changed features, the `feature-map.yaml` path,
 
 ## References
 
+- `references/schema.md` — supported YAML fields and invariants.
 - `../../CARDINAL-PRD-v1.1.md` — Feature Map requirements in §10 and testing expectations in §19.4.

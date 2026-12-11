@@ -13,6 +13,7 @@ test("package entrypoint and bundled assets are included in the distributable", 
   assert.ok(packageJson.files.includes("src"))
   assert.ok(packageJson.files.includes("skills"))
   assert.ok(packageJson.files.includes("README.md"))
+  assert.ok(packageJson.files.includes("CARDINAL-PRD-v1.1.md"))
 })
 
 test("bundled Engineering Skill has complete discovery metadata matching its directory", () => {
