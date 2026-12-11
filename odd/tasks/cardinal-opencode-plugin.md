@@ -17,6 +17,12 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 12. **S12 — Separate installation from project initialization:** Preserve the PRD statement verbatim: “La instalación del plugin y la inicialización de un proyecto son operaciones distintas.” Keep project initialization scoped to the current project and do not materialize global Skills there.
 13. **S13 — Optional MCP integration:** Preserve the PRD requirements verbatim: “El plugin deberá incorporar o inicializar las Skills, los MCP de Engram y CodeGraph, el perfil/orquestador principal de CARDINAL y sus comandos propios.” and “CodeGraph seguirá siendo opcional como herramienta externa; su integración no debe convertirse en una dependencia obligatoria para ejecutar CARDINAL.” Preserve existing MCP entries; only register explicitly configured optional servers, without hardcoded machine paths, credentials, process execution, or network calls.
 14. **S14 — Runtime verification:** Implement the PRD Stage 2 requirement verbatim: “Verificar instalación y funcionamiento desde OpenCode.” Test the globally discovered plugin from an isolated XDG config and a different working directory; do not run the LLM or the remote npm installation command.
+15. **S15 — Engineering lifecycle:** Implement the PRD Stage 3 requirement verbatim: “Implementar el ciclo de vida de ingeniería.” Keep the six lifecycle phases visible in the Engineering Profile prompt and related Skills.
+16. **S16 — Initial Skill catalog:** Implement the PRD Stage 3 requirement verbatim: “Definir catálogo inicial de Skills.” Bundle original Skills for `in-your-own-words`, `sharpen`, `how`, `why`, `recall`, `teach`, `blast-radius`, `ketchup`, `architect`, `arena`, `swarm`, `interrogate`, `tdd`, `typescript-best-practices`, `no-comments`, `unslop`, `technical-writing`, `benchmark-checklist`, `figure-it-out`, `correct`, `learn`, `reframe`, `show-me-your-work`, `ai-slop-detection`, and `principle-registry`.
+17. **S17 — Contextual activation:** Implement the PRD Stage 3 requirement verbatim: “Implementar activación contextual.” Do not load all Skills or principles by default; OpenCode's native description-driven loader handles runtime activation, while the Core registry resolves explicit intent tags and dependencies for orchestration consumers.
+18. **S18 — Principles:** Implement the PRD Stage 3 requirement verbatim: “Incorporar principios.” Keep the 24 PRD principles in an on-demand registry and select only relevant entries.
+19. **S19 — Planning and verification:** Implement the PRD Stage 3 requirement verbatim: “Integrar mecanismos de planificación y verificación.” Make `figure-it-out`, `tdd`, and `show-me-your-work` reusable Skills, while preserving evidence-based completion.
+20. **S20 — Reference and MVP exclusions:** Preserve the PRD statement verbatim: “pstack es una fuente de referencia y aprendizaje, no una dependencia de ejecución.” Do not copy external Skills. `automate-me` and `make-bot-ui` remain outside MVP; formal-verification Skills are reserved for later, and `ketchup-video` is deferred until video/application-control scope exists.
 
 ### Acceptance and checks
 - Core and plugin modules execute under the available Node runtime without third-party installation.
@@ -32,15 +38,25 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - A plugin’s global installation makes its agent and bundled Skills available across projects; project initialization itself remains separate.
 - On OpenCode 1.19.5, direct `plugin` config entry for the package `index.ts` is verified; package-directory auto-discovery did not expose the agent, and the npm registry install command remains unverified until publishing/remote authorization.
 - Forecast: Stage 1 has 554 authored additions; Stage 2 is expected to exceed 400 lines. T1/T2 and later plugin units are future stacked-to-main PR slices; only local work-unit commits are authorized, with no PR, push, or remote delivery.
+- Stage 3 uses original Skills authored from the PRD only. The pstack repository has not been consulted because this phase is local-only; its comparative study remains pending until remote reading is explicitly authorized.
+- The V1 adapter delegates runtime Skill discovery/activation to OpenCode's native loader; the Core SkillRegistry is an internal resolver and is not exposed as a custom tool in this phase.
 
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
 - T2 — Execution State domain/event/port contracts and policy/runtime boundaries; S5–S7; inline; implementation and checks complete; commit: `e0e2970`; Risk: none (no persisted format or external effects).
 - T3 — Public-API behavior tests and full local verification; S1–S7; inline; complete; closeout commit: `2d01689`; RED: initial `node --test` failed on missing Core modules; GREEN: `npm test` passed 13/13; static typecheck unavailable (`tsc` not installed); Risk: none.
-- T4 — V1 plugin entrypoint, config adapter, and globally selectable `cardinal` agent; S8–S9; inline; implementation and unit tests complete in worktree; commit: pending; Risk: item 5 (plugin loading/installation contract).
-- T5 — Register package-bundled Skills globally and add provisional commands; S10–S12; inline; implementation and unit tests complete in worktree; commit: pending; Risk: item 5 (global plugin configuration behavior).
-- T6 — Preserve existing MCP settings and support explicitly configured optional servers; S13; inline; implementation and unit tests complete in worktree; commit: pending; Risk: none (no MCP process starts during plugin load).
-- T7 — Isolated global registration and independent read-only verification; S14; inline; direct entrypoint, bundled Skill, and package contents verified; 23/23 tests passed; npm registry installation deferred by user until publication; commit: pending; Risk: item 5.
+- T4 — V1 plugin entrypoint, config adapter, and globally selectable `cardinal` agent; S8–S9; inline; complete; commit: `a83fa21`; Risk: item 5 (registry installation proof deferred).
+- T5 — Register package-bundled Skills globally and add provisional commands; S10–S12; inline; complete; commit: `a83fa21`; Risk: item 5 (global plugin configuration behavior).
+- T6 — Preserve existing MCP settings and support explicitly configured optional servers; S13; inline; complete; commit: `a83fa21`; Risk: none (no MCP process starts during plugin load).
+- T7 — Isolated global registration and independent read-only verification; S14; inline; direct entrypoint, bundled Skill, and package contents verified; registry install deferred by user until publication; commit: `a83fa21`; Risk: item 5.
+- T8 — Core SkillRegistry, intent-tag resolver, dependency handling, and contextual activation tests; S15–S17; inline; implementation and focused tests complete; commit: `66ad7d1`; Risk: none.
+- T9a — Problem-understanding and research Skills (`in-your-own-words` through `ketchup`); S16–S17; inline; complete; commit: `e1ced16`; Risk: none.
+- T9b — Design and impact Skills (`blast-radius`, `architect`, `arena`, `swarm`, `interrogate`); S16–S17; inline; complete; commit: `2c4c2ed`; Risk: none.
+- T9c — Testing and quality Skills (`tdd` through `benchmark-checklist`, plus `ai-slop-detection`); S16, S19; inline; complete; commit: `be27891`; Risk: none.
+- T9d — Planning and engineering-evolution Skills (`figure-it-out` through `show-me-your-work`); S16, S19; inline; complete; commit: `45f742b`; Risk: none.
+- T9e — Principle registry, built-in catalog resolver, and metadata completeness tests; S16–S18, S20; inline; complete; commit: `d094c78`; Risk: none.
+- T10 — Engineering lifecycle prompt and contextual Skill activation guidance; S15, S17; inline; complete; commit: `3844d2f`; Risk: none.
+- T11 — Full local tests, package-content check, and isolated OpenCode Skill discovery; S15–S20; inline; complete; evidence: 32/32 tests, offline package contents, and isolated OpenCode loading; code/test commit: `d094c78`; Risk: none.
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
@@ -52,7 +68,7 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L7: `gentle-ai review mode status` reported RDD off via global preference; no native review or external action is authorized by this phase.
 - L8: T1 was committed as `0364f75` (`feat(core): add profile and model registries`); T2 remains uncommitted on `feature/core-foundation`.
 - L9: T2 was committed as `e0e2970` (`feat(core): add execution state and runtime ports`); `npm test` passed 13/13 before commit.
-- L10: User authorized the next phase with “Continua”. Stage 2 begins on the existing local feature branch; the Engram mirror remains pending because the store still reports `cardinal` as unknown.
+- L10: User authorized the next phase with “Continua”. Stage 2 began on the existing local feature branch; the Engram mirror remains pending because the store still reports `cardinal` as unknown.
 - L11: `npm test` passed 20/20. An isolated `OPENCODE_CONFIG_CONTENT` registration from a different working directory exposed `cardinal` as a primary agent and the bundled Skill path; no model was invoked.
 - L12: A package-directory auto-discovery probe did not expose the agent; the absolute file-entry configuration probe did. The npm registry install command remains unverified and was not run because no remote package operation was authorized.
 - L13: Independent verification found the README package-directory instructions inaccurate; README now documents direct file-entry local testing. The focused documentation recheck accepted the correction; the parent re-ran the direct-entrypoint probe and observed the agent and bundled Skill.
@@ -60,5 +76,19 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L15: Independent verification accepted the README correction but marked registry installation unverified; its own replay timed out without output. The parent spot-check passed through direct file-entry config, while the npm install remains deferred until publication.
 - L16: User accepted continuing local development while deferring npm registry installation verification until publication; no registry, publish, push, or PR action is authorized.
 - L17: `npm pack --dry-run --ignore-scripts --json --offline` listed the package entrypoint, Core, adapter, README, and bundled Skill; it created no tarball or registry request.
-- L18: The final independent audit found no local code blocker; it left only the unpublished npm registry installation as deferred evidence. The direct entrypoint route was parent-verified, and README distinguishes it from the failed package-directory route.
-- L19: Added a regression test for read-only `cardinal-init` and optional CodeGraph behavior; focused test passed, and the full suite passed 23/23.
+- L18: Stage 2 was committed as `a83fa21` (`feat(plugin): add CARDINAL OpenCode foundation`); npm registry installation remains a release-time check accepted as deferred by the user.
+- L19: The final independent audit found no local code blocker; it left only unpublished npm installation as deferred evidence. The parent verified the direct entrypoint route, and README distinguishes it from the failed package-directory route.
+- L20: The read-only `cardinal-init` and optional CodeGraph regression probe passed; the full Stage 2 suite passed 23/23, and `npm pack --dry-run --offline` listed the package assets.
+- L21: User instructed: “Cuando termines continua para la siguiente fase.” Stage 3 is authorized to continue locally.
+- L22: The pstack repository has not been consulted; all Stage 3 Skills will be original adaptations of the PRD until remote reading is authorized.
+- L23: SkillRegistry tests first failed on the missing module, then passed after implementation; the full local suite passed 32/32 after fixing a template-string backtick syntax error.
+- L24: An isolated OpenCode agent-list probe from another working directory showed `cardinal` as primary and discovered both `blast-radius` and `principle-registry`; no model was invoked.
+- L25: Stage 3 activation uses OpenCode's native Skill descriptions at runtime; the Core SkillRegistry remains a deterministic planning API and is not exposed as a custom tool in this phase.
+- L26: The Core SkillRegistry focused suite passed 5/5 after the catalog integration test was separated into the package-Skills work unit.
+- L27: T8 was committed as `66ad7d1` (`feat(core): add contextual Skill registry`); the package Skill catalog is the next work unit.
+- L28: The Stage 3 package contains 26 global Skills (including `engineering-workflow` and `blast-radius`) and a local reference registry for all 24 PRD principles; no pstack content was copied.
+- L29: `npm test` passed 32/32 and `npm pack --dry-run --ignore-scripts --json --offline` listed 42 distributable files, including all 26 `SKILL.md` files.
+- L30: The isolated OpenCode 1.19.5 agent-list probe from another working directory exposed `cardinal`, `blast-radius`, and `principle-registry`; no model or external MCP process was invoked.
+- L31: Stage 3 adds 1,286 authored lines across the catalog, Skill contracts, Core resolver, and tests; commits are split into five Skill work units plus prompt integration using the cached stacked-to-main strategy. No PR or remote action is involved now.
+- L32: Stage 3 work-unit commits: `e1ced16` (discovery/research), `2c4c2ed` (design/impact), `be27891` (testing/quality), `45f742b` (planning/evolution), `d094c78` (principles/catalog validation), and `3844d2f` (profile prompt).
+- L33: Final local verification passed: `npm test` 32/32; offline package dry-run included 42 files and 26 Skills; isolated OpenCode agent-list probing found `cardinal`, `blast-radius`, and `principle-registry` globally.
