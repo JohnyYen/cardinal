@@ -14,6 +14,13 @@ test("package entrypoint and bundled assets are included in the distributable", 
   assert.ok(packageJson.files.includes("skills"))
   assert.ok(packageJson.files.includes("README.md"))
   assert.ok(packageJson.files.includes("CARDINAL-PRD-v1.1.md"))
+  assert.equal(packageJson.license, "Apache-2.0")
+  assert.equal(packageJson.repository.url, "git+https://github.com/JohnyYen/cardinal.git")
+  assert.equal(packageJson.homepage, "https://github.com/JohnyYen/cardinal#readme")
+  assert.equal(packageJson.bugs.url, "https://github.com/JohnyYen/cardinal/issues")
+  assert.equal(packageJson.publishConfig.access, "public")
+  assert.ok(packageJson.keywords.includes("opencode"))
+  assert.equal(packageJson.scripts.prepublishOnly, "npm test")
 })
 
 test("bundled Engineering Skill has complete discovery metadata matching its directory", () => {

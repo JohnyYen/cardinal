@@ -1,6 +1,6 @@
 # CARDINAL for OpenCode
 
-CARDINAL is an Engineering Profile plugin for OpenCode. Its portable core is separate from the OpenCode configuration adapter.
+CARDINAL is an Engineering Profile plugin for OpenCode. Its portable core is separate from the OpenCode configuration adapter. Source: [JohnyYen/cardinal](https://github.com/JohnyYen/cardinal).
 
 ## Local development
 
@@ -23,13 +23,13 @@ The package-directory discovery probe did not expose the agent in this OpenCode 
 
 ## Global installation
 
-After the package is published to the configured npm registry, OpenCode 1.19.5 can install it globally with:
+OpenCode 1.19.5 can install the npm package globally with:
 
 ```sh
 opencode plugin opencode-cardinal -g
 ```
 
-The package is not published yet; this command has not been run. Restart OpenCode after installing or changing configuration-time plugin files.
+The npm package name is registered. If the registry still serves only a staging placeholder, use the direct local entrypoint above until the CARDINAL release is published. Restart OpenCode after installing or changing configuration-time plugin files.
 
 After installation, select `cardinal` from the agent picker or use `@cardinal`. CARDINAL does not change OpenCode's `default_agent`.
 
@@ -75,3 +75,7 @@ Existing Engram and CodeGraph entries are preserved. A server may be supplied th
 ```
 
 MCP entries are optional; CARDINAL does not launch or probe servers during plugin configuration. CodeGraph remains optional and project initialization remains separate from plugin installation.
+
+## License
+
+Apache-2.0. See [LICENSE](./LICENSE).

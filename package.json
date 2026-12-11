@@ -13,6 +13,35 @@
     "CARDINAL-PRD-v1.1.md"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "pack:dry-run": "npm pack --dry-run --ignore-scripts --offline",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "opencode",
+    "plugin",
+    "agent",
+    "engineering",
+    "cardinal",
+    "skills",
+    "spec-manager",
+    "codegraph",
+    "engram"
+  ],
+  "author": "Johny Yen",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JohnyYen/cardinal.git"
+  },
+  "homepage": "https://github.com/JohnyYen/cardinal#readme",
+  "bugs": {
+    "url": "https://github.com/JohnyYen/cardinal/issues"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
