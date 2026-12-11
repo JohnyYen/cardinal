@@ -39,6 +39,12 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 34. **S34 — CodeGraph complement:** Preserve PRD §10.5: Feature Map describes product functionality and CodeGraph describes code structure; neither is a mandatory dependency of the other.
 35. **S35 — Engineering flow integration:** Implement PRD §10.3: the Engineering Profile loads the map selectively and updates it when functional behavior changes.
 36. **S36 — Runtime exposure:** Register a CARDINAL Feature Map command/port while keeping Feature Map project-local and read-only `cardinal-init` behavior intact.
+37. **S37 — Memory scopes and isolation:** Implement PRD §11.2–§11.3, FR-041–FR-043 and NFR-009: global, project, and spec memory; identify contexts by project and spec; never retrieve other specs indiscriminately.
+38. **S38 — Memory Manager policy layer:** Implement PRD §11.5 and FR-044–FR-046: manage scope, contextual retrieval, storage coordination, transferable lessons, and promotion proposals without becoming another database or a critical Engram dependency.
+39. **S39 — Engram MCP adapter:** Implement PRD §11.4, §9.9 and FR-064 using the installed Engram MCP tools (`mem_search`, `mem_save`, `mem_context`, `mem_current_project`), resolve the command from PATH or explicit options, normalize results/errors, and keep Engram optional.
+40. **S40 — Controlled learning and promotion:** Implement PRD §11.6: `learn` identifies reusable lessons; promotion follows `spec → project → global` and global knowledge changes require approval under the `propose` policy.
+41. **S41 — Separation of truth:** Preserve PRD §11.4 and §14.4, FR-045: Engram is durable knowledge, not Execution State, spec documents, a transactional spec log, or a code-copy repository.
+42. **S42 — Memory verification:** Verify the memory policy with fakes and verify the Engram MCP protocol locally without performing real memory writes; report any unavailable integration honestly.
 
 ### Acceptance and checks
 - Core and plugin modules execute under the available Node runtime without third-party installation.
@@ -53,6 +59,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Feature Map tests run against isolated temporary project roots; the real project map is never modified by tests.
 - The Feature Map parser/serializer supports the documented compact YAML schema and rejects malformed or inconsistent maps.
 - CodeGraph remains optional; Feature Map operations work with native file access only.
+- Memory tests use fake providers and a fake local MCP server; no real memory is written or deleted.
+- Scope identity is validated in the policy layer; Engram-side spec filtering uses the documented `org` convention `cardinal-spec:<specId>` and remains unverified against the real store until a safe project identity exists.
+- The Engram command is resolved from PATH (or explicit options), never a hardcoded machine path; the adapter starts a local process only when a memory operation is explicitly invoked.
 - Test-first applies where a deterministic expected behavior exists: observe RED, implement GREEN, then refactor with tests green. `tsc` is unavailable; runtime tests do not substitute for static type checking.
 
 ### Assumptions
@@ -68,6 +77,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Stage 4 is expected to exceed 400 lines and is split into bounded work units; the cached stacked-to-main delivery strategy applies without any PR or remote action.
 - Stage 5 uses a dependency-free, documented YAML subset because no YAML library is installed; Feature Map files remain project-local and are never written to global memory.
 - The Feature Map is an engineering index, not a replacement for spec documents, CodeGraph, or execution state.
+- Engram 3.7.2 is installed and its MCP tool list was inspected read-only; no memory write is authorized until project identity ambiguity is resolved.
+- Stage 6 uses an Engram MCP stdio client behind a Core memory provider port; tests exercise protocol behavior against a fake local MCP server, not the user memory store.
+- Stage 6 is expected to exceed 400 lines and is split into bounded work units under the cached stacked-to-main strategy.
 
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
@@ -93,6 +105,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - T17 — Feature Map schema, compact YAML parser/serializer, and filesystem store; S31, S33–S34; inline; complete; commit: `08efdea`; Risk: none (isolated temp files only).
 - T18 — Feature Map create/query/update/validate service and reference validation; S32–S33; inline; complete; commit: `49c7516`; Risk: none.
 - T19 — Engineering workflow Skill, runtime command exposure, full local verification, and task closeout; S35–S36; inline; complete; commit: `d13b197`; verification: `npm test` 75/75; Risk: none.
+- T20 — Memory contracts, scope isolation, provider/promotion policy, and manager tests; S37–S38, S40–S41; inline; complete; commit: `0b75810`; Risk: none.
+- T21 — Engram MCP stdio client with bounded lifecycle and fake-server protocol tests; S39, S42; inline; complete; commit: `f782034`; Risk: item 5 (local MCP process behavior).
+- T22 — Engram memory-provider mapping, Core exports, full local verification, and task closeout; S39–S42; inline; complete; commit: `e4ddd6b`; Risk: item 5 (real-store write integration deferred).
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
@@ -136,3 +151,8 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L39: Stage 5 work-unit commits: `08efdea` (schema/parser/store), `49c7516` (service), and `d13b197` (Skill/command/Core exports).
 - L40: The Feature Map uses a documented compact YAML subset with JSON flow values; no third-party YAML dependency was installed.
 - L41: Full local verification passed with `npm test`: 75/75 tests. The Map is project-local, CodeGraph remains optional, and tests wrote only to temporary directories.
+- L42: User said “Vamos a integrar con engram”. Read-only inspection of Engram 3.7.2 confirmed its MCP `agent` profile exposes `mem_search`, `mem_save`, `mem_context`, `mem_current_project`, and related tools. No memory write or remote action is authorized in this phase.
+- L43: Memory work-unit commits: `0b75810` (scope policy), `f782034` (bounded MCP stdio client), and `e4ddd6b` (Engram provider/exports).
+- L44: The fake MCP server was moved from `test/fixtures/` to root `fixtures/` because `node --test` executed every `.mjs` under `test/`; the fixture now only runs when spawned by its client test.
+- L45: Full local verification passed with `npm test`: 87/87 tests. A real read-only `mem_current_project` call through the new MCP client returned `project: cardinal`, `project_source: git_root`; no memory was written or deleted.
+- L46: Engram write integration remains unverified pending explicit approval; the adapter’s spec isolation `org` convention also awaits real-store verification.
