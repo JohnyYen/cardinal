@@ -146,21 +146,28 @@ export class CardinalSpecManager implements SpecManager {
       return specFailure("VALIDATION_FAILED", "Content and the expected hash are required.")
     }
 
-    const existing = await this.store.read(input.specId)
-    if (!existing.success) return existing
+    const updated = await this.store.withLock(input.specId, async () => {
+      const existing = await this.store.read(input.specId)
+      if (!existing.success) return existing
 
-    const written = await this.store.writeDocument(input.specId, input.document, input.content, input.expectedHash)
-    if (!written.success) return written
+      const written = await this.store.writeDocument(input.specId, input.document, input.content, input.expectedHash)
+      if (!written.success) return written
 
-    const operationId = this.operationIds.operationId()
-    const recorded = await this.record("completed", input.specId, operationId, existing.data.lifecycle, existing.data.lifecycle, {
-      operation: "update",
-      document: input.document,
-      actor: input.actor,
+      const operationId = this.operationIds.operationId()
+      const recorded = await this.record("completed", input.specId, operationId, existing.data.lifecycle, existing.data.lifecycle, {
+        operation: "update",
+        document: input.document,
+        actor: input.actor,
+      })
+      if (!recorded.success) return recorded
+
+      return this.get(input.specId)
     })
-    if (!recorded.success) return recorded
 
-    return this.get(input.specId)
+    if (!updated.success && updated.error.code === "LIFECYCLE_CONFLICT") {
+      return specFailure("CONCURRENT_MODIFICATION", "The spec is locked by another operation.", updated.error)
+    }
+    return updated
   }
 
   async transition(input: TransitionSpecInput): Promise<SpecResult<TransitionResultData>> {

@@ -103,6 +103,27 @@ test("updates one document only with the expected hash", async (t) => {
   assert.doesNotMatch(current.data.documents.spec, /stale content/)
 })
 
+test("serializes updates through the spec lock", async (t) => {
+  const { store, manager } = await withManager(t)
+  await manager.create(input())
+  const current = await manager.get("demo-change")
+
+  const outer = await store.withLock("demo-change", async () => {
+    const update = await manager.update({
+      specId: "demo-change",
+      document: "spec",
+      content: `${current.data.documents.spec}\n- blocked update\n`,
+      expectedHash: current.data.hashes.spec,
+      actor: "tester",
+    })
+    assert.equal(update.success, false)
+    assert.equal(update.error.code, "CONCURRENT_MODIFICATION")
+    return specSuccess(undefined)
+  })
+
+  assert.equal(outer.success, true)
+})
+
 test("validation is read-only and reports document sections", async (t) => {
   const { root, manager } = await withManager(t)
   await manager.create(input())
