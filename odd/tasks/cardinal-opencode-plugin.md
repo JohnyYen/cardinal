@@ -23,6 +23,16 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 18. **S18 — Principles:** Implement the PRD Stage 3 requirement verbatim: “Incorporar principios.” Keep the 24 PRD principles in an on-demand registry and select only relevant entries.
 19. **S19 — Planning and verification:** Implement the PRD Stage 3 requirement verbatim: “Integrar mecanismos de planificación y verificación.” Make `figure-it-out`, `tdd`, and `show-me-your-work` reusable Skills, while preserving evidence-based completion.
 20. **S20 — Reference and MVP exclusions:** Preserve the PRD statement verbatim: “pstack es una fuente de referencia y aprendizaje, no una dependencia de ejecución.” Do not copy external Skills. `automate-me` and `make-bot-ui` remain outside MVP; formal-verification Skills are reserved for later, and `ketchup-video` is deferred until video/application-control scope exists.
+21. **S21 — Spec Manager contract:** Implement PRD §9.8: `create`, `get`, `list`, `update`, `transition`, `validate`, and `reconcile`, with the normalized success/error result and the initial `SpecErrorCode` set. Keep the service independent of OpenCode.
+22. **S22 — Spec documents and location:** Implement PRD §9.2–§9.3: project-root `specs/01-new`, `02-specifying`, `03-in-progress`, `04-integrated`; exactly `spec.md` and `phases.md` per change; lifecycle derived from location; no `status` field in `spec.md`; exceptional `blocked`/`cancelled` states stay inside documents.
+23. **S23 — Lifecycle engine:** Implement PRD §9.4–§9.5: only normal transitions `new→specifying→in_progress→integrated` and controlled rollbacks `specifying→new`, `in_progress→specifying`; rollbacks require expected state, reason, validation, and operation logging; an integrated spec never reopens.
+24. **S24 — Concurrency and recovery:** Implement PRD §9.10: optimistic document writes by hash/version, one exclusive lock per change, one active move, atomic rename when possible with verified fallback, unique operation IDs, and append-only events `started`, `validated`, `move_confirmed`, `completed`.
+25. **S25 — Validation:** Implement PRD §9.8 `validate` levels `structure`, `schema`, `lifecycle`, `traceability`, and `full`; validation is read-only.
+26. **S26 — Git integration:** Implement PRD §9.6: an `integrated` transition requires verification that the change is actually integrated into the configured target branch with recorded evidence; support merge/squash policy and never infer integration from a local commit or feature branch alone.
+27. **S27 — Traceability and event history:** Implement PRD §9.7 and §9.10: stable requirement/phase/code/test/commit-evidence links and append-only operation history. Spec events are not Engram memory and are not stored as extra documents inside a spec.
+28. **S28 — Reconciliation:** Implement PRD §9.8 and §9.10 `reconcile`: compare filesystem state with the last confirmed event, repair only safe inconsistencies, and return `RECOVERY_REQUIRED` when recovery cannot be guaranteed.
+29. **S29 — Spec memory boundary:** Implement the PRD Stage 4 “Orchestration & Memory Integration” boundary through the existing Memory Manager/Engram port: spec-scoped memory identifies `project_id` and `spec_id`, never replaces spec documents or execution state, and never makes Engram a critical dependency. No direct Engram process or network call in this phase.
+30. **S30 — Runtime exposure:** Expose Spec Manager operations to the CARDINAL profile through runtime-independent commands/ports without making the Core import OpenCode APIs. Keep `/cardinal-init` read-only until Feature Map formats are implemented in Stage 5.
 
 ### Acceptance and checks
 - Core and plugin modules execute under the available Node runtime without third-party installation.
@@ -30,6 +40,10 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - The plugin registers the `cardinal` agent, commands, and bundled Skills without changing `default_agent` or writing to project/global user config.
 - Existing MCP definitions remain unchanged; optional MCP configuration is added only through explicit plugin options.
 - No persisted execution-state format, CodeGraph requirement, or Founder Profile is introduced.
+- Spec Manager tests run against isolated temporary project roots and local temporary Git repositories; no real project files, global config, remote, or MCP process is touched.
+- Every spec has exactly two documents; state is derived from its directory; invalid transitions, stale hashes, locks, and failed Git verification return the specified error without corrupting documents.
+- Validation is read-only and every level is covered; reconciliation repairs only safe issues.
+- Engram integration remains an optional port with no process or network dependency.
 - Test-first applies where a deterministic expected behavior exists: observe RED, implement GREEN, then refactor with tests green. `tsc` is unavailable; runtime tests do not substitute for static type checking.
 
 ### Assumptions
@@ -40,6 +54,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Forecast: Stage 1 has 554 authored additions; Stage 2 is expected to exceed 400 lines. T1/T2 and later plugin units are future stacked-to-main PR slices; only local work-unit commits are authorized, with no PR, push, or remote delivery.
 - Stage 3 uses original Skills authored from the PRD only. The pstack repository has not been consulted because this phase is local-only; its comparative study remains pending until remote reading is explicitly authorized.
 - The V1 adapter delegates runtime Skill discovery/activation to OpenCode's native loader; the Core SkillRegistry is an internal resolver and is not exposed as a custom tool in this phase.
+- Stage 4 implements the Spec Manager Core with a filesystem adapter and an injectable Git-verification port; tests use local temporary Git repositories only. Engram stays behind a port because the memory store cannot resolve this project identity.
+- `/cardinal-init` stays a read-only readiness command until Stage 5 defines the Feature Map format; spec creation is exposed through Spec Manager operations rather than writing project artifacts implicitly.
+- Stage 4 is expected to exceed 400 lines and is split into bounded work units; the cached stacked-to-main delivery strategy applies without any PR or remote action.
 
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
@@ -57,6 +74,11 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - T9e — Principle registry, built-in catalog resolver, and metadata completeness tests; S16–S18, S20; inline; complete; commit: `d094c78`; Risk: none.
 - T10 — Engineering lifecycle prompt and contextual Skill activation guidance; S15, S17; inline; complete; commit: `3844d2f`; Risk: none.
 - T11 — Full local tests, package-content check, and isolated OpenCode Skill discovery; S15–S20; inline; complete; evidence: 32/32 tests, offline package contents, and isolated OpenCode loading; code/test commit: `d094c78`; Risk: none.
+- T12 — Spec contracts, lifecycle rules, document templates, and validation levels; S21–S23, S25; inline; complete; commit: `a0ac569`; Risk: none (isolated temp files only).
+- T13 — Filesystem store with optimistic writes, per-change locks, and verified moves; S22, S24, S28; inline; complete; commit: `99064b3`; Risk: none (isolated temp files only).
+- T14 — Spec Manager create/get/list/update/validate operations; S21–S25; inline; complete; commit: `3dd542d`; Risk: none.
+- T15 — Transition, Git-verification, event-history, traceability, and reconcile operations; S23–S28; inline; complete; commits: `3dd542d`, `528e45b`, `c43c8cf`; Risk: item 3 (Git integration contract consumed by lifecycle) and item 5 (local Git CLI behavior).
+- T16 — Runtime exposure, memory-boundary contracts, full local verification, and task closeout; S29–S30; inline; complete; commit: `2728b20`; Risk: none (no Engram process or remote call).
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
@@ -92,3 +114,7 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L31: Stage 3 adds 1,286 authored lines across the catalog, Skill contracts, Core resolver, and tests; commits are split into five Skill work units plus prompt integration using the cached stacked-to-main strategy. No PR or remote action is involved now.
 - L32: Stage 3 work-unit commits: `e1ced16` (discovery/research), `2c4c2ed` (design/impact), `be27891` (testing/quality), `45f742b` (planning/evolution), `d094c78` (principles/catalog validation), and `3844d2f` (profile prompt).
 - L33: Final local verification passed: `npm test` 32/32; offline package dry-run included 42 files and 26 Skills; isolated OpenCode agent-list probing found `cardinal`, `blast-radius`, and `principle-registry` globally.
+- L34: User said “Continua”. Stage 4 (Spec Manager) is authorized locally; scope now covers PRD §9 contracts, lifecycle, filesystem, Git verification, traceability, reconciliation, and memory boundary, with no remote, Engram process, or project-file mutation during tests.
+- L35: Stage 4 work-unit commits: `a0ac569` (contracts/lifecycle/validation), `99064b3` (filesystem store), `3dd542d` (Spec Manager service), `528e45b` (Git verification adapter), `c43c8cf` (event journal), and `2728b20` (command facade/memory boundary).
+- L36: Full local verification passed with `npm test`: 67/67 tests. Git integration was checked only against temporary local repositories; no remote, model, Engram process, or real global config was used.
+- L37: An automatically generated `.atl/` Skill registry/cache appeared in the workspace during the session; it is not part of Stage 4 and will be removed rather than committed.
