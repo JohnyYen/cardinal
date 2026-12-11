@@ -196,3 +196,8 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L53: Application Control work-unit commits: `186e432` (adapter registry/routing), `0131494` (bounded CLI process adapter), and `3db47e0` (browser boundary/Skill/command/Core exports).
 - L54: Full local verification passed with `npm test`: 107/107 tests. CLI sessions ran only short local Node scripts; browser tests used an injected fake driver; no GUI, network page, or external application was opened.
 - L55: Desktop and Mobile remain unimplemented, and the real UI/Browser path remains unverified until a browser driver is installed. The local CLI adapter did verify observation, interaction, evidence, timeout, and cleanup.
+- L56: User said “Continua revisando”. A reliability review found and fixed lock-ownership loss, a concurrent-create cleanup race, unsafe MCP stdin writes, and aggregate discovery hiding available targets.
+- L57: Review-fix commits: `42984ed` (spec lock/directory ownership), `0832ab0` (Engram MCP stdin), `abb6603` (Application Control discovery/stdin), and `e081d45` (packaged PRD/Feature Map schema).
+- L58: Full local verification after fixes passed with `npm test`: 110/110 tests. Offline package inspection listed 75 files, including the referenced PRD and Feature Map schema.
+- L59: The npm registry installation, real browser driver, real Engram writes, and CodeGraph indexing remain deferred external integration checks.
+- L60: The concurrency review serialized Spec document updates under the per-change lock in `30d6c22`; the regression passed and the full suite then passed 111/111.
