@@ -106,6 +106,22 @@ test("holds one exclusive lock per spec and releases it afterwards", async (t) =
   assert.equal(later.success, true)
 })
 
+test("keeps the active lock when a nested acquisition fails", async (t) => {
+  const { store } = await withStore(t)
+
+  const outer = await store.withLock("demo-change", async () => {
+    const inner = await store.withLock("demo-change", async () => specSuccess("inner"))
+    assert.equal(inner.success, false)
+
+    const third = await store.withLock("demo-change", async () => specSuccess("third"))
+    assert.equal(third.success, false)
+    assert.equal(third.error.code, "LIFECYCLE_CONFLICT")
+    return specSuccess("outer")
+  })
+
+  assert.equal(outer.success, true)
+})
+
 test("reports duplicate locations and unexpected directory entries", async (t) => {
   const { root, store } = await withStore(t)
   await store.create({ id: "demo-change", documents })

@@ -126,14 +126,16 @@ export class SpecFileStore implements SpecFileStoreContract {
     if (existing.error.code !== "SPEC_NOT_FOUND") return existing
 
     const target = this.absoluteFor("new", input.id)
+    let createdDirectory = false
     try {
       await mkdir(target)
+      createdDirectory = true
       for (const kind of SPEC_DOCUMENT_KINDS) {
         await writeFile(path.join(target, SPEC_DOCUMENT_FILES[kind]), input.documents[kind], { flag: "wx" })
       }
       return specSuccess(this.location("new", input.id))
     } catch (error) {
-      await rm(target, { recursive: true, force: true })
+      if (createdDirectory) await rm(target, { recursive: true, force: true })
       if (isErrno(error, "EEXIST")) return specFailure("SPEC_ALREADY_EXISTS", `Spec '${input.id}' already exists.`)
       return specFailure("STORAGE_ERROR", `Could not create spec '${input.id}': ${message(error)}`)
     }
@@ -242,8 +244,10 @@ export class SpecFileStore implements SpecFileStoreContract {
         return specFailure("STORAGE_ERROR", `Locked operation failed for '${specId}': ${message(error)}`)
       }
     } finally {
-      if (handle) await handle.close().catch(() => undefined)
-      await unlink(lockPath).catch(() => undefined)
+      if (handle) {
+        await handle.close().catch(() => undefined)
+        await unlink(lockPath).catch(() => undefined)
+      }
     }
   }
 
