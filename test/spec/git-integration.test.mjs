@@ -7,7 +7,10 @@ import test from "node:test"
 import { GitCliIntegration } from "../../src/adapters/git/git-integration.ts"
 
 function git(root, ...args) {
-  return execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim()
+  return execFileSync("git", ["-C", root, ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim()
 }
 
 async function withRepository(t) {

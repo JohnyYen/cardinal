@@ -124,6 +124,18 @@ const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
     ].join("\n"),
     agentId: "cardinal",
   },
+  {
+    id: "cardinal-spec",
+    description: "Inspect or advance CARDINAL specs through the Spec Manager contract.",
+    template: [
+      "Use CARDINAL Spec Manager operations only within the project-root `specs/` lifecycle structure.",
+      "Supported actions: list, get, validate, create, and transition.",
+      "Never skip lifecycle states or mark a spec integrated without verified Git integration evidence.",
+      "Do not write to global configuration, Engram, CodeGraph, or another project.",
+      "User request: $ARGUMENTS",
+    ].join("\n"),
+    agentId: "cardinal",
+  },
 ])
 
 const cardinalAgent: RuntimeAgentRegistration = Object.freeze({
