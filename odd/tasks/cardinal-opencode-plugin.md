@@ -33,6 +33,12 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 28. **S28 — Reconciliation:** Implement PRD §9.8 and §9.10 `reconcile`: compare filesystem state with the last confirmed event, repair only safe inconsistencies, and return `RECOVERY_REQUIRED` when recovery cannot be guaranteed.
 29. **S29 — Spec memory boundary:** Implement the PRD Stage 4 “Orchestration & Memory Integration” boundary through the existing Memory Manager/Engram port: spec-scoped memory identifies `project_id` and `spec_id`, never replaces spec documents or execution state, and never makes Engram a critical dependency. No direct Engram process or network call in this phase.
 30. **S30 — Runtime exposure:** Expose Spec Manager operations to the CARDINAL profile through runtime-independent commands/ports without making the Core import OpenCode APIs. Keep `/cardinal-init` read-only until Feature Map formats are implemented in Stage 5.
+31. **S31 — Feature Map location and schema:** Implement PRD §10.2–§10.3: one `feature-map.yaml` at the project root, oriented to product functionalities, compact, selectively loaded, and distinguishing confirmed, inferred, and pending information.
+32. **S32 — Feature Map operations:** Implement PRD §10.4: `create`, `query`, `update`, and `validate`.
+33. **S33 — Reference consistency:** Implement PRD §10.3 and §19.4: features reference components, entrypoints, rules, flows, and verifications; validation detects inconsistent or duplicate references without duplicating source documentation.
+34. **S34 — CodeGraph complement:** Preserve PRD §10.5: Feature Map describes product functionality and CodeGraph describes code structure; neither is a mandatory dependency of the other.
+35. **S35 — Engineering flow integration:** Implement PRD §10.3: the Engineering Profile loads the map selectively and updates it when functional behavior changes.
+36. **S36 — Runtime exposure:** Register a CARDINAL Feature Map command/port while keeping Feature Map project-local and read-only `cardinal-init` behavior intact.
 
 ### Acceptance and checks
 - Core and plugin modules execute under the available Node runtime without third-party installation.
@@ -44,6 +50,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Every spec has exactly two documents; state is derived from its directory; invalid transitions, stale hashes, locks, and failed Git verification return the specified error without corrupting documents.
 - Validation is read-only and every level is covered; reconciliation repairs only safe issues.
 - Engram integration remains an optional port with no process or network dependency.
+- Feature Map tests run against isolated temporary project roots; the real project map is never modified by tests.
+- The Feature Map parser/serializer supports the documented compact YAML schema and rejects malformed or inconsistent maps.
+- CodeGraph remains optional; Feature Map operations work with native file access only.
 - Test-first applies where a deterministic expected behavior exists: observe RED, implement GREEN, then refactor with tests green. `tsc` is unavailable; runtime tests do not substitute for static type checking.
 
 ### Assumptions
@@ -57,6 +66,8 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Stage 4 implements the Spec Manager Core with a filesystem adapter and an injectable Git-verification port; tests use local temporary Git repositories only. Engram stays behind a port because the memory store cannot resolve this project identity.
 - `/cardinal-init` stays a read-only readiness command until Stage 5 defines the Feature Map format; spec creation is exposed through Spec Manager operations rather than writing project artifacts implicitly.
 - Stage 4 is expected to exceed 400 lines and is split into bounded work units; the cached stacked-to-main delivery strategy applies without any PR or remote action.
+- Stage 5 uses a dependency-free, documented YAML subset because no YAML library is installed; Feature Map files remain project-local and are never written to global memory.
+- The Feature Map is an engineering index, not a replacement for spec documents, CodeGraph, or execution state.
 
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
@@ -79,6 +90,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - T14 — Spec Manager create/get/list/update/validate operations; S21–S25; inline; complete; commit: `3dd542d`; Risk: none.
 - T15 — Transition, Git-verification, event-history, traceability, and reconcile operations; S23–S28; inline; complete; commits: `3dd542d`, `528e45b`, `c43c8cf`; Risk: item 3 (Git integration contract consumed by lifecycle) and item 5 (local Git CLI behavior).
 - T16 — Runtime exposure, memory-boundary contracts, full local verification, and task closeout; S29–S30; inline; complete; commit: `2728b20`; Risk: none (no Engram process or remote call).
+- T17 — Feature Map schema, compact YAML parser/serializer, and filesystem store; S31, S33–S34; inline; complete; commit: `08efdea`; Risk: none (isolated temp files only).
+- T18 — Feature Map create/query/update/validate service and reference validation; S32–S33; inline; complete; commit: `49c7516`; Risk: none.
+- T19 — Engineering workflow Skill, runtime command exposure, full local verification, and task closeout; S35–S36; inline; complete; commit: `d13b197`; verification: `npm test` 75/75; Risk: none.
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
@@ -117,4 +131,8 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L34: User said “Continua”. Stage 4 (Spec Manager) is authorized locally; scope now covers PRD §9 contracts, lifecycle, filesystem, Git verification, traceability, reconciliation, and memory boundary, with no remote, Engram process, or project-file mutation during tests.
 - L35: Stage 4 work-unit commits: `a0ac569` (contracts/lifecycle/validation), `99064b3` (filesystem store), `3dd542d` (Spec Manager service), `528e45b` (Git verification adapter), `c43c8cf` (event journal), and `2728b20` (command facade/memory boundary).
 - L36: Full local verification passed with `npm test`: 67/67 tests. Git integration was checked only against temporary local repositories; no remote, model, Engram process, or real global config was used.
-- L37: An automatically generated `.atl/` Skill registry/cache appeared in the workspace during the session; it is not part of Stage 4 and will be removed rather than committed.
+- L37: An automatically generated `.atl/` Skill registry/cache appeared in the workspace during the session; it is not part of Stage 4 and was removed rather than committed.
+- L38: User continued with “Continua”. Stage 5 (Feature Map) is authorized locally; its schema, four operations, reference checks, and project-local storage are being implemented without remote, CodeGraph, or real-project writes during tests.
+- L39: Stage 5 work-unit commits: `08efdea` (schema/parser/store), `49c7516` (service), and `d13b197` (Skill/command/Core exports).
+- L40: The Feature Map uses a documented compact YAML subset with JSON flow values; no third-party YAML dependency was installed.
+- L41: Full local verification passed with `npm test`: 75/75 tests. The Map is project-local, CodeGraph remains optional, and tests wrote only to temporary directories.
