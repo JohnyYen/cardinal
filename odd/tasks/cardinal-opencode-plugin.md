@@ -201,3 +201,10 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L58: Full local verification after fixes passed with `npm test`: 110/110 tests. Offline package inspection listed 75 files, including the referenced PRD and Feature Map schema.
 - L59: The npm registry installation, real browser driver, real Engram writes, and CodeGraph indexing remain deferred external integration checks.
 - L60: The concurrency review serialized Spec document updates under the per-change lock in `30d6c22`; the regression passed and the full suite then passed 111/111.
+- L61: The user authorized publishing. `main` was fast-forwarded to the full work and pushed to the new GitHub repository; the repository was then made public at `https://github.com/JohnyYen/cardinal`.
+- L62: npm publication is blocked by `ENEEDAUTH`; the user must authenticate this machine (`npm login`/`npm adduser`) before `npm publish` can be attempted. The package name `opencode-cardinal` returned 404 on the registry.
+- L63: The playground repository was created at `/home/johny/Projects/personal/cardinal-playground` with `874b77e` (initial task app), `6058f61` (task removal), and `741fe73` (generated spec and Feature Map).
+- L64: Playground checks passed for Feature Map create/query/validate, Spec Manager full lifecycle through Git-verified `integrated`, and Application Control CLI evidence plus browser `DRIVER_UNAVAILABLE`.
+- L65: CodeGraph was explicitly initialized in the playground only: 4 files and 18 nodes were indexed, and real queries returned normalized symbols. This repository remains unindexed.
+- L66: A real CodeGraph query exposed wrapped `{node: ...}` results that the adapter had not normalized; commit `ffe091a` fixes it and the full suite passed 111/111.
+- L67: Engram read-only identity resolves `cardinal-playground` from `git_root`, but a controlled save was rejected with `unknown_project`; no memory record was created, so no cleanup was needed.
