@@ -93,6 +93,7 @@ export class CliApplicationControl implements ApplicationControlAdapter {
 
     child.stdout.on("data", (chunk) => append(state, String(chunk)))
     child.stderr.on("data", (chunk) => append(state, String(chunk)))
+    child.stdin.on("error", (error) => append(state, `[stdin error] ${error.message}\n`))
     child.on("error", (error) => {
       append(state, `[process error] ${error.message}\n`)
       state.running = false

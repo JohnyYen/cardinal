@@ -3,6 +3,7 @@ import {
   applicationSuccess,
   type ApplicationCapability,
   type ApplicationControlAdapter,
+  type ApplicationControlError,
   type ApplicationControlResult,
   type ApplicationEvidence,
   type ApplicationKind,
@@ -39,6 +40,7 @@ export class ApplicationControlService {
     }
 
     const targets: ApplicationTarget[] = []
+    const failures: ApplicationControlError[] = []
     for (const adapter of adapters) {
       const supported = requireCapability(adapter, "discover")
       if (!supported.ok) {
@@ -46,8 +48,16 @@ export class ApplicationControlService {
         continue
       }
       const discovered = await adapter.discover()
-      if (!discovered.ok) return discovered
+      if (!discovered.ok) {
+        if (kind) return discovered
+        failures.push(discovered.error)
+        continue
+      }
       targets.push(...discovered.value)
+    }
+    if (targets.length === 0 && failures.length > 0) {
+      const first = failures[0]
+      return applicationFailure(first.code, first.message, first.details)
     }
     return applicationSuccess(Object.freeze(targets))
   }

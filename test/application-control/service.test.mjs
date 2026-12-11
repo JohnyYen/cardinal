@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { applicationSuccess } from "../../src/core/application-control/contracts.ts"
+import { applicationFailure, applicationSuccess } from "../../src/core/application-control/contracts.ts"
 import { ApplicationControlService } from "../../src/core/application-control/service.ts"
 
 const target = { id: "local-cli", kind: "cli", label: "Local CLI" }
@@ -102,6 +102,22 @@ test("routes session operations to the owning adapter and removes cleaned sessio
   ])
   assert.equal(afterCleanup.ok, false)
   assert.equal(afterCleanup.error.code, "SESSION_NOT_FOUND")
+})
+
+test("keeps other targets discoverable when one optional adapter is unavailable", async () => {
+  const calls = []
+  const service = new ApplicationControlService()
+  service.register(fakeAdapter(calls))
+  service.register({
+    kind: "browser",
+    capabilities: ["discover"],
+    discover: async () => applicationFailure("DRIVER_UNAVAILABLE", "No browser driver is configured."),
+  })
+
+  const discovered = await service.discover()
+
+  assert.equal(discovered.ok, true)
+  assert.deepEqual(discovered.value, [target])
 })
 
 test("rejects operations the adapter does not support", async () => {
