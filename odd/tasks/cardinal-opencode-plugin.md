@@ -45,6 +45,13 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 40. **S40 — Controlled learning and promotion:** Implement PRD §11.6: `learn` identifies reusable lessons; promotion follows `spec → project → global` and global knowledge changes require approval under the `propose` policy.
 41. **S41 — Separation of truth:** Preserve PRD §11.4 and §14.4, FR-045: Engram is durable knowledge, not Execution State, spec documents, a transactional spec log, or a code-copy repository.
 42. **S42 — Memory verification:** Verify the memory policy with fakes and verify the Engram MCP protocol locally without performing real memory writes; report any unavailable integration honestly.
+43. **S43 — CodeGraph detection and independence:** Implement PRD §12.3, FR-047 and FR-051: detect whether CodeGraph is available and whether the project is initialized, without making it a dependency of CARDINAL or CodeGraph.
+44. **S44 — Controlled project initialization:** Implement PRD §12.4 and FR-048: expose initialization/indexing as an explicit operation separate from CARDINAL initialization, delegating to CodeGraph instead of building a second indexer.
+45. **S45 — Query integration and normalization:** Implement PRD §12.2 and §12.5, FR-049: query CodeGraph when available, normalize its results, and keep errors/availability explicit.
+46. **S46 — Native fallback:** Implement PRD §12.6 and FR-050: when CodeGraph is unavailable or uninitialized, explore with native project tools and never block a task solely for its absence.
+47. **S47 — Optional MCP configuration:** Implement PRD §12 and FR-065: register CodeGraph MCP only when explicitly configured or detected, preserve existing entries, and do not start it automatically during plugin load.
+48. **S48 — Evaluation and no duplicate indexer:** Implement PRD §12.7: record precision, coverage, context cost, performance, robustness, relationship quality, and practical utility as evaluation criteria; do not implement a second indexer.
+49. **S49 — Runtime exposure:** Register a CARDINAL CodeGraph command/port while keeping project-local state and avoiding hardcoded machine paths or global config writes.
 
 ### Acceptance and checks
 - Core and plugin modules execute under the available Node runtime without third-party installation.
@@ -62,6 +69,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Memory tests use fake providers and a fake local MCP server; no real memory is written or deleted.
 - Scope identity is validated in the policy layer; Engram-side spec filtering uses the documented `org` convention `cardinal-spec:<specId>` and remains unverified against the real store until a safe project identity exists.
 - The Engram command is resolved from PATH (or explicit options), never a hardcoded machine path; the adapter starts a local process only when a memory operation is explicitly invoked.
+- CodeGraph tests use a fake command runner and an in-memory native reader; any real CodeGraph initialization is bounded to a temporary project, never this repository.
+- CodeGraph detection is best-effort: an unavailable CLI or uninitialized project must return a normal fallback result, not throw.
+- The command is resolved from PATH or explicit options; no CodeGraph package becomes a runtime dependency of CARDINAL.
 - Test-first applies where a deterministic expected behavior exists: observe RED, implement GREEN, then refactor with tests green. `tsc` is unavailable; runtime tests do not substitute for static type checking.
 
 ### Assumptions
@@ -80,6 +90,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - Engram 3.7.2 is installed and its MCP tool list was inspected read-only; no memory write is authorized until project identity ambiguity is resolved.
 - Stage 6 uses an Engram MCP stdio client behind a Core memory provider port; tests exercise protocol behavior against a fake local MCP server, not the user memory store.
 - Stage 6 is expected to exceed 400 lines and is split into bounded work units under the cached stacked-to-main strategy.
+- CodeGraph 1.6.2 is installed; Cardinal has no `.codegraph/` index yet. Integration first implements detection/query/fallback and leaves indexing this repository as an explicit user operation.
+- The MCP server for CodeGraph remains optional and is never started by the plugin at load; its configuration is only added when explicitly provided.
+- Stage 7 is split into bounded work units under the cached stacked-to-main strategy.
 
 ## Tasks
 - T1 — Shared result/ID contracts, Engineering Profile registry, and Model Registry; S1–S4; inline; implementation and checks complete; commit: `0364f75`; Risk: none.
@@ -108,6 +121,9 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - T20 — Memory contracts, scope isolation, provider/promotion policy, and manager tests; S37–S38, S40–S41; inline; complete; commit: `0b75810`; Risk: none.
 - T21 — Engram MCP stdio client with bounded lifecycle and fake-server protocol tests; S39, S42; inline; complete; commit: `f782034`; Risk: item 5 (local MCP process behavior).
 - T22 — Engram memory-provider mapping, Core exports, full local verification, and task closeout; S39–S42; inline; complete; commit: `e4ddd6b`; Risk: item 5 (real-store write integration deferred).
+- T23 — Code-intelligence contracts, native fallback, and fallback tests; S43, S46, S48; inline; complete; commit: `fbb1f52`; Risk: none (in-memory reader).
+- T24 — CodeGraph CLI adapter for detection, status, initialization, and normalized queries with fake-runner tests; S43–S45, S48; inline; complete; commit: `42dbf0d`; Risk: item 5 (local CLI behavior; real init deferred).
+- T25 — Engineering Skill/command, Core exports, full local verification, and task closeout; S47–S49; inline; complete; commit: `482fdeb`; verification: `npm test` 99/99; Risk: item 5 (MCP configuration only, no process start).
 
 ## Log
 - L1: “Vamos a continuar con la siguiente fase.”
@@ -156,3 +172,8 @@ Branch: `feature/core-foundation` | Delivery: `ask-on-risk` | Chain: `stacked-to
 - L44: The fake MCP server was moved from `test/fixtures/` to root `fixtures/` because `node --test` executed every `.mjs` under `test/`; the fixture now only runs when spawned by its client test.
 - L45: Full local verification passed with `npm test`: 87/87 tests. A real read-only `mem_current_project` call through the new MCP client returned `project: cardinal`, `project_source: git_root`; no memory was written or deleted.
 - L46: Engram write integration remains unverified pending explicit approval; the adapter’s spec isolation `org` convention also awaits real-store verification.
+- L47: User said “Ok, vamos a integrar el codegraph”. CodeGraph 1.6.2 is installed; its CLI supports `status --json`, `query --json`, `explore`, and `init -y`. Cardinal is not yet indexed, so Stage 7 implements detection, optional initialization, normalized queries, and native fallback without requiring CodeGraph.
+- L48: CodeGraph work-unit commits: `fbb1f52` (service/native fallback), `42dbf0d` (CLI adapter), and `482fdeb` (Skill/command/reader/Core exports).
+- L49: Full local verification passed with `npm test`: 99/99 tests. The native reader test used a temporary directory, and CodeGraph CLI tests used a fake command runner.
+- L50: A real read-only adapter check on this project returned CodeGraph `available: true`, version `1.6.2`, and `initialized: false`. No CodeGraph index was created; `codegraph init` remains an explicit user operation.
+- L51: CodeGraph MCP configuration remains opt-in and is not started during plugin load; real query/init behavior against an indexed project remains an integration check for after the user authorizes indexing.
