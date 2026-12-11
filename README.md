@@ -45,6 +45,10 @@ The project-root `feature-map.yaml` is a compact functional index: each feature 
 
 CodeGraph is an optional structural code-intelligence integration. CARDINAL detects the `codegraph` CLI or MCP tool, checks whether the project index exists, queries it when available, and otherwise falls back to native file search. It never builds a second indexer and never initializes a project implicitly. On OpenCode 1.19.5 the tested CLI is CodeGraph 1.6.2; this repository has no `.codegraph/` index yet. To index it explicitly, run `codegraph init -y /path/to/project` (or the equivalent MCP operation) when you want that project-local state.
 
+## Application Control
+
+Application Control observes and verifies real application behavior through adapters. The CLI/TUI adapter manages bounded local process sessions with observation, interaction, evidence, timeout, and cleanup. The UI/Browser adapter requires an injected browser driver; without one it reports `DRIVER_UNAVAILABLE` instead of pretending to drive a browser. Desktop and Mobile adapters are reserved for later. Feature Map identifies functionality; Application Control executes and verifies it.
+
 ## Memory
 
 Memory is scoped as `global`, `project`, or `spec`; spec operations may read global and same-project memories but never another spec's memories. Engram is an optional durable provider: when it is unavailable, recall returns no memories and unrelated work continues. Promotions advance one scope at a time (`spec → project → global`) and a global change requires approval rather than an automatic write. Memory is separate from Execution State, spec documents, and the Spec Manager event log.

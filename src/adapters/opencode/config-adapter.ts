@@ -160,6 +160,19 @@ const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
     ].join("\n"),
     agentId: "cardinal",
   },
+  {
+    id: "cardinal-app",
+    description: "Observe, drive, verify, and evidence a CLI/TUI or browser application session.",
+    template: [
+      "Use Application Control only through adapters that are actually available.",
+      "Supported capabilities vary by target: discover, launch, connect, observe, navigate, interact, verify, capture evidence, and cleanup.",
+      "CLI/TUI sessions must be bounded, timed out, evidenced, and cleaned up; UI/Browser requires a configured browser driver.",
+      "Desktop and Mobile adapters are not implemented. Feature Map identifies functionality; Application Control verifies it.",
+      "Do not open external services or pages without explicit user intent.",
+      "User request: $ARGUMENTS",
+    ].join("\n"),
+    agentId: "cardinal",
+  },
 ])
 
 const cardinalAgent: RuntimeAgentRegistration = Object.freeze({
