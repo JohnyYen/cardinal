@@ -69,6 +69,16 @@ export class EngramMcpClient implements McpToolClient {
         else resolve(result as McpToolResult)
       }
 
+      const write = (message: unknown): boolean => {
+        try {
+          child.stdin.write(`${JSON.stringify(message)}\n`)
+          return true
+        } catch (error) {
+          finish(error instanceof Error ? error : new Error(String(error)))
+          return false
+        }
+      }
+
       child.on("error", (error) => finish(error))
       child.on("exit", (code, signal) => {
         if (settled) return
@@ -104,15 +114,13 @@ export class EngramMcpClient implements McpToolClient {
               finish(new Error(`Engram MCP initialization failed: ${JSON.stringify(message.error)}`))
               return
             }
-            child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`)
-            child.stdin.write(
-              `${JSON.stringify({
-                jsonrpc: "2.0",
-                id: 2,
-                method: "tools/call",
-                params: { name, arguments: args },
-              })}\n`,
-            )
+            if (!write({ jsonrpc: "2.0", method: "notifications/initialized" })) return
+            write({
+              jsonrpc: "2.0",
+              id: 2,
+              method: "tools/call",
+              params: { name, arguments: args },
+            })
             continue
           }
 
@@ -134,18 +142,16 @@ export class EngramMcpClient implements McpToolClient {
         }
       })
 
-      child.stdin.write(
-        `${JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method: "initialize",
-          params: {
-            protocolVersion: "2025-11-25",
-            capabilities: {},
-            clientInfo: { name: "cardinal", version: "0.1.0" },
-          },
-        })}\n`,
-      )
+      write({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "cardinal", version: "0.1.0" },
+        },
+      })
     })
   }
 }

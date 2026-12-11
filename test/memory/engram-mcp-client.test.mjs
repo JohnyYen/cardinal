@@ -29,3 +29,13 @@ test("rejects an unavailable MCP command instead of hanging", async () => {
 
   await assert.rejects(client.callTool("mem_search", { query: "auth" }), /ENOENT|not found|spawn/i)
 })
+
+test("rejects when the MCP process exits before replying", async () => {
+  const client = new EngramMcpClient({
+    command: process.execPath,
+    args: ["-e", "process.exit(1)"],
+    timeoutMs: 2000,
+  })
+
+  await assert.rejects(client.callTool("mem_search", { query: "auth" }), /exited before replying|EPIPE|closed/i)
+})
