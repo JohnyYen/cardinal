@@ -78,7 +78,7 @@ export class BrowserApplicationControl implements ApplicationControlAdapter {
 
     const observed = await this.driver.observe(state.driverSessionId)
     if (!observed.ok) return observed
-    return applicationSuccess(observation(state, observed.value.text))
+    return applicationSuccess(observation(state, observed.value))
   }
 
   async navigate(sessionId: string, location: string): Promise<ApplicationControlResult<ApplicationObservation>> {
@@ -88,7 +88,7 @@ export class BrowserApplicationControl implements ApplicationControlAdapter {
 
     const navigated = await this.driver.navigate(state.driverSessionId, location)
     if (!navigated.ok) return navigated
-    return applicationSuccess(observation(state, navigated.value.text))
+    return applicationSuccess(observation(state, navigated.value))
   }
 
   async interact(sessionId: string, input: string): Promise<ApplicationControlResult<ApplicationObservation>> {
@@ -98,7 +98,7 @@ export class BrowserApplicationControl implements ApplicationControlAdapter {
 
     const interacted = await this.driver.interact(state.driverSessionId, input)
     if (!interacted.ok) return interacted
-    return applicationSuccess(observation(state, interacted.value.text))
+    return applicationSuccess(observation(state, interacted.value))
   }
 
   async verify(sessionId: string, expected: string): Promise<ApplicationControlResult<ApplicationVerification>> {
@@ -165,10 +165,14 @@ export class BrowserApplicationControl implements ApplicationControlAdapter {
   }
 }
 
-function observation(state: BrowserSession, output: string): ApplicationObservation {
+function observation(
+  state: BrowserSession,
+  observed: { readonly text: string; readonly url?: string; readonly title?: string },
+): ApplicationObservation {
+  const location = [observed.title, observed.url].filter((part): part is string => Boolean(part)).join(" | ")
   return Object.freeze({
     sessionId: state.session.id,
-    output,
+    output: location ? `${location}\n\n${observed.text}` : observed.text,
     running: true,
     at: new Date().toISOString(),
   })

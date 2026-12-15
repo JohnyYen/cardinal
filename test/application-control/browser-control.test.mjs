@@ -67,8 +67,8 @@ test("delegates browser operations to an injected driver and captures evidence",
 
   assert.equal(discovered.value[0].id, target.id)
   assert.equal(connected.value.id, sessionId)
-  assert.equal(observed.value.output, "Welcome")
-  assert.equal(navigated.value.output, "Navigated")
+  assert.equal(observed.value.output, "https://example.invalid\n\nWelcome")
+  assert.equal(navigated.value.output, "https://example.invalid/next\n\nNavigated")
   assert.equal(interacted.value.output, "typed:hello")
   assert.equal(verified.value.matched, true)
   assert.equal(evidence.value.kind, "screenshot")

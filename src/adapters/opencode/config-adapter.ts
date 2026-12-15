@@ -165,6 +165,7 @@ const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
     description: "Observe, drive, verify, and evidence a CLI/TUI or browser application session.",
     template: [
       "Use Application Control only through adapters that are actually available.",
+      "Prefer the `application_control` tool when it is registered; otherwise use only adapters you can actually reach.",
       "Supported capabilities vary by target: discover, launch, connect, observe, navigate, interact, verify, capture evidence, and cleanup.",
       "CLI/TUI sessions must be bounded, timed out, evidenced, and cleaned up; UI/Browser requires a configured browser driver.",
       "Desktop and Mobile adapters are not implemented. Feature Map identifies functionality; Application Control verifies it.",

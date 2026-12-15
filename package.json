@@ -41,6 +41,18 @@
   "engines": {
     "node": ">=22.13"
   },
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.18.0",
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode-ai/plugin": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  },
   "publishConfig": {
     "access": "public"
   }

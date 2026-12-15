@@ -47,7 +47,7 @@ CodeGraph is an optional structural code-intelligence integration. CARDINAL dete
 
 ## Application Control
 
-Application Control observes and verifies real application behavior through adapters. The CLI/TUI adapter manages bounded local process sessions with observation, interaction, evidence, timeout, and cleanup. The UI/Browser adapter requires an injected browser driver; without one it reports `DRIVER_UNAVAILABLE` instead of pretending to drive a browser. Desktop and Mobile adapters are reserved for later. Feature Map identifies functionality; Application Control executes and verifies it.
+Application Control observes and verifies real application behavior through adapters. The CLI/TUI adapter manages bounded local process sessions with observation, interaction, evidence, timeout, and cleanup. The UI/Browser adapter requires an injected browser driver; without one it reports `DRIVER_UNAVAILABLE` instead of pretending to drive a browser. `PlaywrightBrowserDriver` implements that port over an injected Playwright module, and `createPlaywrightBrowserDriver()` loads `playwright` when it is installed. Playwright is an optional peer dependency: run `npm install playwright` and `npx playwright install chromium` to enable real browser sessions. When `@opencode-ai/plugin` is available, the plugin registers an `application_control` tool so the agent can discover, launch, observe, navigate, interact, verify, capture evidence, and clean up sessions. Desktop and Mobile adapters are reserved for later. Feature Map identifies functionality; Application Control executes and verifies it.
 
 ## Memory
 
