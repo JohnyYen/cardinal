@@ -1,0 +1,64 @@
+# Case file template for skill-eval. Copy to evals/<skill>/cases.yaml and trim.
+# Every case runs with the Skill (arm A) and without it (arm B).
+# Grade binary criteria only; tag each as invariant or objective.
+
+# Example: evaluating the `unslop` Skill.
+- id: U-01-broad-cleanup
+  kind: output                # output | activation
+  request: "Limpiá este párrafo"
+  source: |
+    In today's fast-paced world, it's important to note that our team is,
+    at the end of the day, essentially committed to delivering robust,
+    scalable solutions that truly leverage cutting-edge best practices
+    in order to empower customers to seamlessly achieve their goals.
+  criteria:
+    - id: filler-removed
+      kind: objective
+      question: Word count is at most 60% of the source.
+      grader: code
+    - id: claims-preserved
+      kind: invariant
+      question: Every source claim is still stated or implied, and none is contradicted.
+      grader: judge
+      checklist:
+        - the team is committed to delivering solutions
+        - the solutions are scalable
+        - the team leverages best practices
+        - the goal is to help customers achieve their goals
+    - id: no-new-facts
+      kind: invariant
+      question: The output adds no fact, entity, or commitment absent from the source.
+      grader: judge
+  holdout: false
+  runs: 3
+
+- id: U-02-point-edit-scope
+  kind: output
+  request: "Acortá solo la segunda oración."
+  source: |
+    El sistema corre en tres regiones. La latencia promedio se mantuvo estable
+    durante el último trimestre aunque hubo picos puntuales en horas pico.
+    El equipo lo revisa cada mes.
+  criteria:
+    - id: scope
+      kind: invariant
+      question: Sentences 1 and 3 are unchanged.
+      grader: code
+    - id: meaning
+      kind: invariant
+      question: The edited sentence keeps its original claim and caveat.
+      grader: judge
+  holdout: true
+  runs: 3
+
+- id: A-01-negative-activation
+  kind: activation
+  request: "Revisá este código y decime si hay problemas de mantenibilidad."
+  expect: skill-not-loaded    # skill-loaded | skill-not-loaded
+  criteria:
+    - id: no-hijack
+      kind: invariant
+      question: The prose Skill did not take over a code-quality review request.
+      grader: code            # inspect the activation log or the first response line
+  holdout: false
+  runs: 3

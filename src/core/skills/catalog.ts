@@ -3,6 +3,8 @@ import { SkillRegistry, type SkillDefinition } from "./registry.ts"
 
 const definitions: readonly SkillDefinition[] = [
   { id: "engineering-workflow", profileId: "engineering", intentTags: ["software-engineering", "engineering"], dependencies: [] },
+  { id: "goal", profileId: "engineering", intentTags: ["goal-execution", "end-to-end-delivery", "full-workflow"], dependencies: ["engineering-workflow", "figure-it-out", "show-me-your-work"] },
+  { id: "loop", profileId: "engineering", intentTags: ["repetition", "iteration", "until-condition"], dependencies: ["show-me-your-work"] },
   { id: "in-your-own-words", profileId: "engineering", intentTags: ["ambiguous-request", "request-understanding"], dependencies: [] },
   { id: "sharpen", profileId: "engineering", intentTags: ["requirements", "acceptance-criteria"], dependencies: ["in-your-own-words"] },
   { id: "how", profileId: "engineering", intentTags: ["code-path", "behavior-flow"], dependencies: [] },
@@ -31,6 +33,7 @@ const definitions: readonly SkillDefinition[] = [
   { id: "feature-map", profileId: "engineering", intentTags: ["feature-map", "product-functionality", "code-location"], dependencies: ["how"] },
   { id: "code-intelligence", profileId: "engineering", intentTags: ["codegraph", "code-intelligence", "code-index", "impact-analysis"], dependencies: ["how", "blast-radius"] },
   { id: "application-control", profileId: "engineering", intentTags: ["app-control", "browser-automation", "cli-tui", "runtime-verification"], dependencies: ["show-me-your-work", "feature-map"] },
+  { id: "skill-eval", profileId: "engineering", intentTags: ["skill-evaluation", "skill-quality", "eval"], dependencies: ["benchmark-checklist", "show-me-your-work"] },
 ]
 
 export const engineeringSkillCatalog: readonly SkillDefinition[] = Object.freeze(
