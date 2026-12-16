@@ -76,6 +76,24 @@ Existing Engram and CodeGraph entries are preserved. A server may be supplied th
 
 MCP entries are optional; CARDINAL does not launch or probe servers during plugin configuration. CodeGraph remains optional and project initialization remains separate from plugin installation.
 
+## Publishing
+
+Publishing is automated by `.github/workflows/publish.yml` and gated on the full lint and test suite plus a package-content check.
+
+One-time setup by the package owner:
+
+- Configure npm Trusted Publishing for `opencode-cardinal` with GitHub owner `JohnyYen`, repository `cardinal`, workflow `publish.yml`, environment `npm`. No npm token is stored in the repository.
+- Optionally add required reviewers to the `npm` environment in GitHub so a publish needs approval.
+- If Trusted Publishing is not enabled, add an `NPM_TOKEN` secret and set `NODE_AUTH_TOKEN` on the publish step instead.
+
+To publish:
+
+1. Bump the version with `npm version patch|minor|major` and push the commit and tag.
+2. Create a GitHub Release for the `v<version>` tag.
+3. The workflow checks that the tag matches `package.json`, refuses to republish an existing version, and runs `npm publish --access public --provenance`.
+
+A manual `workflow_dispatch` run defaults to `dry-run: true` (verify and pack only); set it to false only when you intend to publish. Do not run `npm publish` from a workstation.
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).
