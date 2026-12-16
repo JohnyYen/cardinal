@@ -33,6 +33,13 @@ const definitions: readonly SkillDefinition[] = [
   { id: "feature-map", profileId: "engineering", intentTags: ["feature-map", "product-functionality", "code-location"], dependencies: ["how"] },
   { id: "code-intelligence", profileId: "engineering", intentTags: ["codegraph", "code-intelligence", "code-index", "impact-analysis"], dependencies: ["how", "blast-radius"] },
   { id: "application-control", profileId: "engineering", intentTags: ["app-control", "browser-automation", "cli-tui", "runtime-verification"], dependencies: ["show-me-your-work", "feature-map"] },
+  { id: "create-verification-skill", profileId: "engineering", intentTags: ["verification-skill", "runtime-verification", "evidence"], dependencies: ["application-control", "feature-map"] },
+  { id: "maintain-verification-skill", profileId: "engineering", intentTags: ["verification-maintenance", "feature-map-drift", "app-audit"], dependencies: ["create-verification-skill", "application-control", "feature-map"] },
+  { id: "statechart", profileId: "engineering", intentTags: ["state-machine", "model-visualization", "formal-model"], dependencies: ["show-me-your-work"] },
+  { id: "create-formal-verification-skill", profileId: "engineering", intentTags: ["formal-verification", "model-checking", "tla-plus", "lean"], dependencies: ["show-me-your-work", "blast-radius"] },
+  { id: "maintain-formal-verification-skill", profileId: "engineering", intentTags: ["formal-verification-maintenance", "proof-drift", "stale-model"], dependencies: ["create-formal-verification-skill", "show-me-your-work"] },
+  { id: "babysit-pr", profileId: "engineering", intentTags: ["pull-request", "ci-fix", "review-feedback"], dependencies: ["show-me-your-work"] },
+  { id: "ship-pr-stack", profileId: "engineering", intentTags: ["pull-request-stack", "merge", "integration-verification"], dependencies: ["babysit-pr", "show-me-your-work"] },
   { id: "skill-eval", profileId: "engineering", intentTags: ["skill-evaluation", "skill-quality", "eval"], dependencies: ["benchmark-checklist", "show-me-your-work"] },
 ]
 
