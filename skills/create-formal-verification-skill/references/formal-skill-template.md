@@ -39,6 +39,7 @@ description: "Trigger: check <property>, verify <area>. Recheck <property> with 
 - Code covered: `<paths, symbols, functions>`
 - Last matching commit: `<sha>`
 - Mapping risk: `<where the model and the real code can drift>`
+- Empirical reproduction: `<command or steps that reproduce a counterexample in the real code>`
 
 ## Broken Variant
 
@@ -64,5 +65,6 @@ Never trust this check until the broken variant fails.
 - One property per Skill; a second property gets its own Skill.
 - The property is written before the tool is chosen.
 - The broken variant is part of the deliverable, not an optional demo.
+- Every counterexample is reproduced in the real code before it is reported as a product bug: the model or proof establishes the bound, the reproduction establishes the bug.
 - Record the commit; a check without a commit is stale by default.
 - If the tool cannot run in this environment, write the Skill but mark it `blocked`, never `verified`.
