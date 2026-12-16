@@ -18,7 +18,7 @@ Use when asked to evaluate, benchmark, compare, or improve a Skill, or to verify
 - Measure the delta: run every case with the Skill loaded and without it. A case that passes in both arms measures nothing.
 - Grade with binary, atomic criteria. Never use holistic 1–10 scores.
 - Run each case at least 3 times per arm; one run is not signal.
-- Invariant criteria (scope, safety, preserved meaning) must not regress. Optimize objective criteria only.
+- Invariant criteria (scope, safety, preserved meaning) must not regress and block a keep verdict whatever the objective gain. Optimize objective criteria only.
 - Keep 2–3 holdout cases unseen while editing. Accept a change only if the holdout does not regress.
 - Prefer code graders. An LLM judge needs a per-criterion checklist and calibration against human verdicts.
 - Stop on plateau or budget, never because every score is perfect.
