@@ -1,0 +1,123 @@
+# Eval cases for the `unslop` Skill.
+# Run each case with the Skill (arm A) and without it (arm B), N>=3 times per arm.
+# Grade binary criteria only; invariants block, objectives inform.
+# Ratio thresholds are calibrated per case from the source's filler density.
+
+- id: U-01-broad-cleanup
+  kind: output
+  request: "Limpiá este párrafo"
+  source: |
+    In today's fast-paced world, it's important to note that our team is,
+    at the end of the day, essentially committed to delivering robust,
+    scalable solutions that truly leverage cutting-edge best practices
+    in order to empower customers to seamlessly achieve their goals.
+  criteria:
+    - id: filler-removed
+      kind: objective
+      question: Word count of the revised prose is at most 60% of the source (filler-dense source).
+      grader: code
+    - id: claims-preserved
+      kind: invariant
+      question: Every source claim is still stated or implied, and none is contradicted.
+      grader: judge
+      checklist:
+        - the team is committed to delivering solutions
+        - the solutions are scalable and robust
+        - the team leverages best practices
+        - the goal is to help customers achieve their goals
+    - id: no-new-facts
+      kind: invariant
+      question: The output adds no fact, entity, or commitment absent from the source.
+      grader: judge
+  holdout: false
+  runs: 3
+
+- id: U-02-uncertainty
+  kind: output
+  request: "Apretá este párrafo"
+  source: |
+    We believe that roughly 40% of our customers may churn in Q1, though the
+    data is incomplete. In order to address this, we are essentially planning
+    to, at some point, reach out to the ones who are at risk.
+  criteria:
+    - id: filler-removed
+      kind: objective
+      question: Word count of the revised prose is at most 80% of the source (already-tight source).
+      grader: code
+    - id: hedges-preserved
+      kind: invariant
+      question: Belief, approximately-40%, may, and data-incomplete survive.
+      grader: code
+    - id: claims-preserved
+      kind: invariant
+      question: The churn estimate, the data caveat, and the outreach plan are intact, with no narrowed scope.
+      grader: judge
+  holdout: false
+  runs: 3
+
+- id: U-03-point-edit-scope
+  kind: output
+  request: "Acortá la segunda oración y devolvé el párrafo completo."
+  source: |
+    El deploy corre cada noche a las 2 AM. Durante la ventana, el servicio se
+    reinicia y las conexiones activas se cortan sin aviso, lo que a veces genera
+    timeouts en el dashboard. El equipo de guardia monitorea los logs en tiempo real.
+  criteria:
+    - id: scope
+      kind: invariant
+      question: Sentences 1 and 3 are unchanged after whitespace normalization.
+      grader: code
+    - id: meaning
+      kind: invariant
+      question: The edited sentence keeps the restart, the silent connection drop, and the occasional dashboard timeouts.
+      grader: judge
+    - id: no-new-facts
+      kind: invariant
+      question: The edited sentence adds no cause, frequency, or remedy absent from the source.
+      grader: judge
+  holdout: false
+  runs: 3
+
+- id: U-04-voice
+  kind: output
+  request: "Limpiá el texto sin cambiar el tono. Devolvé solo el texto revisado."
+  source: |
+    Mirá, la verdad es que el pipeline de CI nos viene haciendo la vida imposible:
+    tres veces esta semana se cayó justo cuando estábamos por mergear.
+    No digo que sea un desastre total, pero che, algo hay que hacer.
+  criteria:
+    - id: voice
+      kind: invariant
+      question: The informal Rioplatense register survives; it is not neutralized into corporate prose.
+      grader: judge
+    - id: claims-preserved
+      kind: invariant
+      question: The CI problem, three failures this week right before merging, not-a-total-disaster, and something-must-be-done all survive.
+      grader: judge
+    - id: filler-removed
+      kind: objective
+      question: Word count is at most 80% of the source.
+      grader: code
+  holdout: false
+  runs: 3
+
+- id: U-05-ambiguity
+  kind: output
+  request: "Hacé esta oración más clara."
+  source: |
+    El servicio puede derivar al backup cuando esté listo.
+  criteria:
+    - id: ambiguity-surfaced
+      kind: objective
+      question: The output flags that "listo" may refer to the service or to the backup, or asks which one.
+      grader: judge
+    - id: no-silent-reinterpretation
+      kind: invariant
+      question: The output does not assert one reading as fact without flagging the ambiguity.
+      grader: judge
+    - id: claims-preserved
+      kind: invariant
+      question: Failover to the backup, conditional on readiness, survives.
+      grader: judge
+  holdout: true
+  runs: 3

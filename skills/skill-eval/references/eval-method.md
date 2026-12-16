@@ -33,6 +33,11 @@ Take cases from real requests or real failures. 5–15 cases is enough to start;
 2. LLM judge, only for open-ended criteria. Give it the source, the output, and a per-criterion checklist. It returns one binary verdict per criterion, never a global score. Blind it to the arm when possible and calibrate it against roughly ten human-labeled examples. Watch position, verbosity, and self-preference bias.
 3. Human, for calibration and for final acceptance of the Skill diff, not for every run.
 
+## Ratio Grader Calibration
+
+- Measure ratios on the revised artifact only. Strip Output Contract annotations, notes, or preambles before counting; they are not part of the edit.
+- Calibrate the threshold per case from the source's filler density. A filler-dense paragraph can target 0.6; an already-tight one needs 0.8 or the criterion punishes legitimate edits. Record the threshold next to the case.
+
 ## Runs and Noise
 
 - At least 3 runs per case per arm, each in a fresh context.
