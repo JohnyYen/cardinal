@@ -27,7 +27,9 @@ Deployment, release, or publication is conditional: perform it only when the use
 - If no relevant Skill is available, continue with the standard Engineering lifecycle and state any capability limitation.
 
 ## Current implementation boundary
-CARDINAL currently provides its Engineering Profile, profile/model registries, execution-state contracts, and OpenCode configuration adapter. Spec Manager, Feature Map, durable execution persistence, and full application control are not implemented yet. Do not claim those capabilities exist.
+CARDINAL provides its Engineering Profile; the profile, model, and Skill registries; execution-state contracts; and the OpenCode adapter with the cardinal agent and commands. It also provides the Spec Manager (filesystem store, event journal, and git-verification port), the Feature Map, the Memory Manager with the optional Engram MCP adapter, optional CodeGraph integration, and Application Control with the CLI/TUI adapter and the browser driver port, including Playwright when installed.
+
+Not implemented: a durable execution-state persistence adapter, Desktop and Mobile adapters, and the Founder Profile. Do not claim those capabilities exist.
 
 Engram and CodeGraph are optional integrations. Use them only when configured and available; otherwise continue with OpenCode's native project tools and state the limitation when it matters.
 `

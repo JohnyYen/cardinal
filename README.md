@@ -35,7 +35,7 @@ After installation, select `cardinal` from the agent picker or use `@cardinal`. 
 
 ## Engineering Skills
 
-The package bundles the Engineering Profile's workflow, discovery, research, design, testing, planning, correction, and code-quality Skills. OpenCode discovers the package directory globally; each Skill's description controls when it is offered, so the full catalog is not loaded into every request. The Core SkillRegistry provides deterministic intent-tag and dependency resolution for orchestration consumers. The principle registry is loaded only when a specific decision needs it.
+The package bundles the Engineering Profile's workflow, discovery, research, design, testing, planning, correction, and code-quality Skills. OpenCode discovers the package directory globally; each Skill's description controls when it is offered, so the full catalog is not loaded into every request. The Core SkillRegistry provides deterministic intent-tag and dependency resolution for orchestration consumers. The principle registry is loaded only when a specific decision needs it. Verification is layered: deterministic checks and tests first, runtime verification second, and formal verification for the parts that need it; feedback Skills route a durable correction to the hardest enforceable guard, whether CI, lint, AGENTS.md, or memory.
 
 ## Feature Map
 
