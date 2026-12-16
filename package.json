@@ -13,6 +13,7 @@
     "CARDINAL-PRD-v1.1.md"
   ],
   "scripts": {
+    "lint": "node scripts/lint-skills.mjs",
     "test": "node --test",
     "pack:dry-run": "npm pack --dry-run --ignore-scripts --offline",
     "prepublishOnly": "npm test"
