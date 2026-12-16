@@ -11,7 +11,7 @@ metadata:
 
 ## Activation Contract
 
-Use when creating or revising technical documentation, API descriptions, onboarding guidance, or architecture notes.
+Use when creating or revising technical documentation, API descriptions, onboarding guidance, or architecture notes. It owns structure, accuracy, and completeness; prose-only tightening hands off to `unslop`.
 
 ## Hard Rules
 
@@ -40,4 +40,4 @@ Return the document or targeted edits, plus the evidence used to verify technica
 
 ## References
 
-None.
+- `../unslop/SKILL.md` - prose-only tightening when structure and accuracy are already right.

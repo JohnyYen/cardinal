@@ -28,9 +28,9 @@ Use when one unresolved user decision materially changes scope, behavior, safety
 
 ## Execution Steps
 
-1. List the candidate interpretations internally as observable outcomes.
+1. State the candidate interpretations and how they differ observably.
 2. Identify which decision changes scope, policy, or product behavior.
-3. Ask a single concise question with clear alternatives when useful.
+3. Ask a single concise question that separates the interpretations, with clear alternatives when useful.
 4. Wait; do not continue the dependent work before the user answers.
 
 ## Output Contract

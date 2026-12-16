@@ -31,6 +31,7 @@ Use when asked to evaluate, benchmark, compare, or improve a Skill, or to verify
 | Which grader? | Deterministic check → code; open-ended quality → judge checklist; taste → human spot check. |
 | Keep or revert? | Invariant regression → revert; objective gain that holds on holdout → keep; otherwise revise. |
 | Which cases? | Typical, edge, ambiguity, and negative-activation cases. |
+| No runner or graders exist | Build the minimal code-graded runner, or mark the eval blocked; never report a pass rate you did not compute. |
 
 ## Execution Steps
 
