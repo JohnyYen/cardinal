@@ -25,7 +25,7 @@ Use when an engineering goal is known but its observable success conditions, con
 | --- | --- |
 | Observable behavior is unclear | Propose a measurable acceptance statement grounded in the request. |
 | Scope can be split safely | Identify the smallest coherent first slice. |
-| Product choice changes outcomes | Ask one focused question and stop. |
+| Product choice changes outcomes | Delegate the single deciding question to `interrogate`. |
 
 ## Execution Steps
 
@@ -40,4 +40,4 @@ Return the goal, acceptance criteria, constraints, non-goals, assumptions, and u
 
 ## References
 
-None.
+- `../interrogate/SKILL.md` - the single question that changes the design.

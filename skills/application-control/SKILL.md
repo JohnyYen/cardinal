@@ -15,7 +15,7 @@ Use when a task needs to launch, observe, interact with, verify, or capture evid
 
 ## Hard Rules
 
-- Prefer the registered `application_control` tool: it routes each session to the owning adapter. Fall back to adapter code only when the tool is absent.
+- Prefer the registered `application_control` tool: it routes each session to the owning adapter. When the tool is absent, fall back to an existing project harness or CLI; if neither exists, report the capability blocked instead of invoking adapter code directly.
 - Reuse one session per target and clean it up even when a step fails.
 - Use the common capabilities only as far as the target supports them: discover, launch, connect, observe, navigate, interact, verify, capture evidence, and cleanup.
 - UI/Browser control requires an injected browser driver. If none is available, report `DRIVER_UNAVAILABLE` and continue with another verified method.

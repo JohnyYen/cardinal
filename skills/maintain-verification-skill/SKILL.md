@@ -19,7 +19,7 @@ Use when a verification Skill exists and may have drifted from the application: 
 - One source reader per feature, in parallel only when the platform supports subagents and the surfaces are disjoint; otherwise sequential, and say so.
 - Then one live pass drives every mapped feature through the verification Skill. Never reuse a previous run's evidence.
 - End in exactly one outcome: `clean`, `changed`, or `blocked`. No partial fourth state.
-- `changed` ships at most one PR, confined to the verification Skill directory plus the `verifications` and `certainty` fields of affected feature-map entries. Nothing else.
+- `changed` ships at most one PR, confined to the verification Skill directory plus the `verifications` and `certainty` fields of affected feature-map entries, and only when the user authorizes the remote and destination; otherwise leave the verified commits local and report the branch. Nothing else.
 - A product regression found live is reported as a regression with the smallest reproduction command and, when the test surface can express it, a regression test observed failing for the expected reason. Never fix product code here; never hide it by editing the Skill or the map to match broken behavior.
 - Escalate a proven deterministic finding to a constraint: route the regression test, lint rule, or type constraint into the project suite, with the live evidence kept as the proof. Evidence alone does not prevent recurrence.
 - If the app cannot launch, the driver is unavailable, or a feature is unreachable, `blocked` names the exact blocker and what was tried.
@@ -45,12 +45,12 @@ Use when a verification Skill exists and may have drifted from the application: 
 3. Live pass: run Launch and Doctor, drive every feature, capture evidence, run Cleanup, and confirm the evidence survived.
 4. Compare expected vs observed and classify each feature: match, Skill drift, map drift, product regression, or blocked.
 5. Correct only verification artifacts for proven drift; re-run each corrected feature live.
-6. Decide the single outcome and write the report; when `changed`, open at most one PR in the allowed paths and leave it merge-ready.
+6. Decide the single outcome and write the report; when `changed`, open at most one PR in the allowed paths only with authorization for the remote and destination, and leave it merge-ready.
 7. Report the outcome, coverage, regressions, corrections with proof, and blockers.
 
 ## Output Contract
 
-Return exactly one outcome (`clean`, `changed`, or `blocked`), coverage counts, every product regression found with its smallest reproduction and failing test when expressible, the corrections shipped with their live proof, the PR link when changed, and the exact blockers when blocked.
+Return exactly one outcome (`clean`, `changed`, or `blocked`), coverage counts, every product regression found with its smallest reproduction and failing test when expressible, the corrections shipped with their live proof, the PR link when changed and authorized (otherwise the local branch and commits), and the exact blockers when blocked.
 
 ## References
 

@@ -21,7 +21,7 @@ Use this Skill when the user asks CARDINAL to investigate, design, specify, plan
 - Preserve the user's control over scope, irreversible changes, global configuration, and external services.
 - Do not push, publish, or contact remote services without explicit authorization for the destination and operation. Deployment, release, and publication follow the same rule.
 - Keep the spec, the execution state, and the delivered code distinct; a spec update is not an implementation and a passing check is not a deployment.
-- Do not claim Spec Manager, Feature Map, durable execution persistence, or application-control support exists until its implementation phase is complete.
+- Do not claim a durable execution-state persistence adapter, Desktop or Mobile adapters, or the Founder Profile exists; those are not implemented.
 
 ## Decision Gates
 
