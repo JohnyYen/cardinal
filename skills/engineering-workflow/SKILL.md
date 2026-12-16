@@ -42,7 +42,7 @@ Use this Skill when the user asks CARDINAL to investigate, design, specify, plan
 5. Implement the smallest coherent change, keeping traceability to the spec.
 6. Verify: follow the repository's test discipline (TDD is adaptive); run the configured checks; exercise each observable behavior through its public entry point; review functionality, runtime behavior when possible, and maintainability.
 7. Deliver, only when asked: deploy, release, or publish only after the user names the destination and authorizes the operation; verify the deployed result and report evidence and rollback.
-8. Report exact results, limitations, and any follow-up decision; record durable learnings and propose Skill or principle improvements without changing global rules automatically.
+8. Report exact results, limitations, and any follow-up decision; route durable learnings through `encode-learning` and propose Skill or principle improvements without changing global rules automatically.
 
 ## Output Contract
 
@@ -50,4 +50,5 @@ Return the implemented outcome, the evidence that supports it, any unavailable c
 
 ## References
 
+- `../encode-learning/SKILL.md` - routes durable learnings to the hardest enforceable destination.
 - `../../CARDINAL-PRD-v1.1.md` — CARDINAL product requirements and Engineering Profile scope.

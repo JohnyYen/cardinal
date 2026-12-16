@@ -21,7 +21,7 @@ Use when the user states a goal to be delivered end to end - not a question, a f
 - Keep the spec, the execution state, and the delivered code distinct.
 - Deliver either verified local code or a PR. Create, push, or open a PR only when the goal asks for it or the user authorizes the remote and destination; otherwise leave verified local changes.
 - Do not stop while the goal is unmet: continue until it is delivered or blocked. When blocked, report the exact blocker, the evidence, and the smallest decision needed.
-- Treat feedback as part of the goal: every item is fixed, answered, declined with a reason, or deferred explicitly - never silently dropped.
+- Treat feedback as part of the goal: every item is fixed, answered, declined with a reason, deferred explicitly, or encoded as a durable guard - never silently dropped.
 
 ## Decision Gates
 
@@ -50,8 +50,9 @@ For each item from PR reviews, comments, CI failures, or user replies:
 
 1. Restate the item and classify it: defect, question, disagreement, or out of scope.
 2. Act: fix it, answer it, decline it with technical rationale, or defer it with an owner.
-3. Re-run the affected checks, then the full verification before the next delivery.
-4. Reply to the item with the change and its evidence.
+3. Classify the durable part: one-off items close after the fix; recurring items are routed through `encode-learning` before they close.
+4. Re-run the affected checks, then the full verification before the next delivery.
+5. Reply to the item with the change and its evidence.
 
 Repeat until every item is closed or the user stops the loop, then summarize the final state.
 
@@ -62,6 +63,7 @@ Return the delivered outcome (PR URL or verified diff), the evidence that suppor
 ## References
 
 - `../engineering-workflow/SKILL.md` - complete engineering lifecycle.
+- `../encode-learning/SKILL.md` - durable destination for feedback items.
 - `../figure-it-out/SKILL.md` - verifiable work units.
 - `../show-me-your-work/SKILL.md` - evidence and traceability.
 - `../../CARDINAL-PRD-v1.1.md` - CARDINAL product requirements and Engineering Profile scope.
