@@ -35,7 +35,7 @@ Use when a property matters, is costly to get wrong, and tests rarely reach it -
 | Must it hold at every size? | An interactive proof - Lean 4 or the project's prover. |
 | No verifier exists for the language | Say so; test the real code with generated inputs, not a hand-written model of the function. |
 | The property already fails | Return the counterexample, reproduce it in code, and do not weaken the property. |
-| Model drift is likely | Record coverage and commit; hand maintenance to the maintain Skill. |
+| Model drift is likely | Record coverage and commit; hand maintenance to `maintain-formal-verification-skill`. |
 | Tool missing | Report it and propose installation only with authorization. |
 
 ## Execution Steps

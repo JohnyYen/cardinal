@@ -32,7 +32,7 @@ Use when a project needs a reusable way for agents to run the real application a
 | --- | --- |
 | No runnable app entrypoint or dev server exists | Stop and report what is missing; do not invent launch steps. |
 | `application_control` is unavailable | Use an existing project harness or CLI; if none exists, generate a minimal CLI and say so. |
-| A `verify-<app>` Skill already exists | Diff, propose the update, and confirm before replacing. |
+| A `verify-<app>` Skill already exists | Hand it to `maintain-verification-skill` unless the user explicitly asks to regenerate it; regeneration still diffs and confirms. |
 | Two instances must run side by side | Check ports, data directories, and locks; document the isolation. |
 | The Feature Map is missing or partial | Create only entries you can prove; mark the rest `pending`. |
 | The driver cannot produce the requested evidence | Use the closest supported artifact and state the limitation. |
