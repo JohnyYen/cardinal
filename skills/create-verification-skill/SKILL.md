@@ -20,7 +20,8 @@ Use when a project needs a reusable way for agents to run the real application a
 - One control entrypoint per application. Drive steps never call throwaway scripts.
 - Every drive step states an expected observation that can pass or fail, and the evidence that proves it.
 - Evidence must be an artifact a reviewer can inspect later: record target, command, commit, and timestamp. Never claim a feature verified without an observed result.
-- Prove the generated Skill once end to end before handover: launch, doctor, drive one feature, capture evidence, cleanup, then confirm the evidence survived cleanup. If the proof fails, do not hand it over.
+- Escalate proven findings to constraints: a deterministic failure or defect observed while driving becomes a regression test, lint rule, or type constraint in the project's suite, with the runtime artifact kept as the proof. Evidence alone does not prevent recurrence.
+- Prove the generated Skill once end to end before handover: doctor, launch, drive one feature, capture evidence, cleanup, then confirm the evidence survived cleanup. If the proof fails, do not hand it over.
 - Launch only local project commands or explicitly requested targets; never contact external services without user intent. Never embed credentials or secrets in the Skill.
 - Do not duplicate the Feature Map: reference it, and add verification references to it.
 - Never overwrite an existing `verify-<app>` Skill without diffing it and confirming with the user.
@@ -45,7 +46,7 @@ Use when a project needs a reusable way for agents to run the real application a
 4. Design the control entrypoint: prefer `application_control`; specify every command, its inputs, and its machine-readable output.
 5. Write `verify-<app>/SKILL.md` from `references/verify-skill-template.md` with Launch, Doctor, Drive, Evidence, Cleanup, Helpers, and Maintenance.
 6. Add verification references to the project-root `feature-map.yaml` and validate it.
-7. Prove the Skill end to end once, record the evidence, and fix and repeat until it passes or report the exact blocker.
+7. Prove the Skill end to end once (Doctor before Drive), record the evidence, and fix and repeat until it passes or report the exact blocker.
 8. Hand over: what is covered, what is not, and how to maintain it.
 
 ## Output Contract
@@ -57,4 +58,5 @@ Return the created Skill path, the control entrypoint and its commands, feature 
 - `references/verify-skill-template.md` - skeleton and control-entrypoint contract for the generated Skill.
 - `../application-control/SKILL.md` - how agents launch, drive, and evidence a real app.
 - `../feature-map/SKILL.md` - the project functional index this Skill feeds.
+- `../tdd/SKILL.md` - turning a deterministic failure into a failing regression test.
 - `../../CARDINAL-PRD-v1.1.md` - CARDINAL product requirements and Engineering Profile scope.

@@ -29,7 +29,7 @@ Preflight checks, each with a command and its expected output:
 | Driver available | `<command>` | `<output>` |
 | Seed data present | `<command>` | `<output>` |
 
-Fail with an actionable message: what is wrong and what to run instead.
+Run every check before Launch and Drive; a failed check stops the run. Fail with an actionable message: what is wrong and what to run instead.
 
 ## Drive
 
@@ -44,6 +44,7 @@ Rules:
 - Every step goes through the control entrypoint.
 - An expected observation must be able to fail.
 - Never mark a feature verified from code inspection alone.
+- Route a deterministic failure: ship the smallest reproduction as a regression test, or record it `pending` in `feature-map.yaml` when the test surface cannot express it. The runtime evidence stays the proof.
 
 ## Evidence
 
