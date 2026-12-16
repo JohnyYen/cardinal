@@ -19,6 +19,7 @@ Use when a state machine must be made legible for review: a flow has states and 
 - Label the checked status honestly: checked within bounds, unchecked, or proved. Never present a diagram as proof.
 - Mark every state that breaks an invariant, and give the shortest path to each in the reader's words (user-visible states and events).
 - Before reporting a bug path, reproduce it in the real code. A modeling error must never reach the reader as a bug.
+- Escalate a reproduced bug path to a constraint: a regression test, lint rule, or type constraint in the project suite, with the checked model kept as the proof. A chart alone does not prevent recurrence.
 - Draw Lean proofs as a lemma dependency flowchart with a proof tree, flagging unproven gaps, failing steps, native code, and custom axioms.
 - Keep the model small: abstract away detail that cannot affect the property being reviewed.
 - If the checker or prover is unavailable, still draw the model but label it unchecked and say what was not run.
