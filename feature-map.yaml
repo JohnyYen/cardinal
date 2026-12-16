@@ -1,0 +1,120 @@
+version: 1
+project: "cardinal"
+features:
+  - id: "engineering-profile-lifecycle"
+    name: "Engineering Profile and lifecycle"
+    summary: "Defines the Engineering Profile and drives work through discovery, specification, planning, implementation, review, and conditional deployment."
+    certainty: "confirmed"
+    entrypoints: ["src/core/profile/registry.ts","src/profiles/engineering-prompt.ts"]
+    components: ["ProfileRegistry","EngineeringProfile"]
+    rules: ["Deployment, release, or publication happens only on explicit user request with a named destination.","Requirements, design, implementation, execution state, and durable memory stay distinct."]
+    flows: ["Problem discovery to specification to delivery planning to implementation to multi-stage review to retrospective."]
+    verifications: ["test/core/profile-registry.test.mjs"]
+  - id: "engineering-skill-catalog"
+    name: "Engineering Skill catalog and registry"
+    summary: "Registers the bundled engineering Skills with intent tags and dependencies, and resolves them deterministically for orchestration consumers."
+    certainty: "confirmed"
+    entrypoints: ["src/core/skills/catalog.ts","src/core/skills/registry.ts","skills"]
+    components: ["SkillRegistry","EngineeringSkillCatalog"]
+    rules: ["A Skill loads only when its description matches the task; the catalog is never injected wholesale.","Dependency resolution fails on cycles, unknown dependencies, and profile mismatches."]
+    flows: ["An intent tag set is resolved into matching Skills plus their prerequisites."]
+    verifications: ["test/core/skill-registry.test.mjs","test/core/engineering-skill-catalog.test.mjs","test/skills/catalog.test.mjs","test/skills/skill-format.test.mjs"]
+  - id: "spec-manager"
+    name: "Spec Manager"
+    summary: "Manages the project-root spec lifecycle with documents, validation, transitions, an event journal, and Git-verified integration."
+    certainty: "confirmed"
+    entrypoints: ["src/core/spec/manager.ts","src/core/spec/lifecycle.ts","src/core/spec/runtime.ts","src/core/spec/validator.ts","src/core/spec/memory.ts","src/core/spec/documents.ts","src/adapters/fs/spec-file-store.ts","src/adapters/fs/spec-event-journal.ts","src/adapters/git/git-integration.ts"]
+    components: ["CardinalSpecManager","SpecCommandService","SpecMemoryCoordinator","SpecFileStore","SpecEventJournal","GitCliIntegration"]
+    rules: ["Never skip lifecycle states or mark a spec integrated without verified Git evidence.","Spec memory reads never cross into another spec's memories."]
+    flows: ["Create a spec, validate it, transition it through the lifecycle, and integrate it with Git evidence."]
+    verifications: ["test/spec/manager.test.mjs","test/spec/lifecycle.test.mjs","test/spec/runtime.test.mjs","test/spec/validator.test.mjs","test/spec/memory.test.mjs","test/spec/spec-file-store.test.mjs","test/spec/spec-event-journal.test.mjs","test/spec/git-integration.test.mjs"]
+  - id: "feature-map"
+    name: "Feature Map"
+    summary: "Maintains the project-root functional index of product features with explicit certainty and references to entrypoints, components, rules, flows, and verifications."
+    certainty: "confirmed"
+    entrypoints: ["src/core/feature-map/manager.ts","src/core/feature-map/yaml.ts","src/core/feature-map/validation.ts","src/adapters/fs/feature-map-store.ts","skills/feature-map/SKILL.md"]
+    components: ["FeatureMapService","FeatureMapFileStore"]
+    rules: ["Exactly one feature-map.yaml at the project root; never .engineering/.","Certainty is explicit as confirmed, inferred, or pending; a confirmed feature needs at least one entrypoint or component."]
+    flows: ["create then validate","query by certainty or text","update one feature then validate"]
+    verifications: ["test/feature-map/manager.test.mjs","test/feature-map/yaml.test.mjs","test/feature-map/project-map.test.mjs"]
+  - id: "memory-manager"
+    name: "Memory Manager with optional Engram adapter"
+    summary: "Scopes durable memories as global, project, or spec, and delegates persistence to Engram when the provider is available."
+    certainty: "confirmed"
+    entrypoints: ["src/core/memory/manager.ts","src/core/memory/contracts.ts","src/adapters/engram/memory-provider.ts","src/adapters/engram/mcp-client.ts","skills/recall/SKILL.md"]
+    components: ["MemoryManager","EngramMemoryProvider","EngramMcpClient"]
+    rules: ["Spec operations may read global and same-project memories, never another spec's.","When Engram is unavailable, recall returns no memories and unrelated work continues.","Promotions advance one scope at a time; a global change requires approval."]
+    flows: ["Recall by scope, save a memory, and propose a one-scope promotion."]
+    verifications: ["test/memory/manager.test.mjs","test/memory/engram-provider.test.mjs","test/memory/engram-mcp-client.test.mjs"]
+  - id: "code-intelligence"
+    name: "Code Intelligence with CodeGraph and native fallback"
+    summary: "Queries structural code intelligence through CodeGraph when a project index exists, and otherwise reads code with native project tools."
+    certainty: "confirmed"
+    entrypoints: ["src/core/code-intelligence/service.ts","src/core/code-intelligence/native-fallback.ts","src/adapters/codegraph/codegraph-cli.ts","src/adapters/fs/native-code-reader.ts","skills/code-intelligence/SKILL.md"]
+    components: ["CodeIntelligenceService","CodeGraphCliAdapter","NativeCodeReader"]
+    rules: ["CodeGraph is optional and never initialized implicitly.","A missing index falls back to native file search instead of building a second indexer."]
+    flows: ["Detect CodeGraph, check the project index, explore when available, otherwise use the native fallback."]
+    verifications: ["test/code-intelligence/codegraph-cli.test.mjs","test/code-intelligence/native-fallback.test.mjs","test/code-intelligence/native-reader.test.mjs"]
+  - id: "application-control"
+    name: "Application Control"
+    summary: "Observes and verifies real CLI/TUI and browser application sessions through adapters, with evidence, bounded timeouts, and cleanup."
+    certainty: "confirmed"
+    entrypoints: ["src/core/application-control/service.ts","src/adapters/application-control/cli-control.ts","src/adapters/application-control/browser-control.ts","src/adapters/application-control/playwright-driver.ts","src/adapters/application-control/composition.ts","src/adapters/opencode/application-control-tool.ts","skills/application-control/SKILL.md"]
+    components: ["ApplicationControlService","CliApplicationControl","BrowserApplicationControl","PlaywrightBrowserDriver"]
+    rules: ["UI/Browser requires an injected driver; without one it reports DRIVER_UNAVAILABLE.","Desktop and Mobile adapters are not implemented.","CLI/TUI sessions are bounded, timed out, evidenced, and cleaned up."]
+    flows: ["Discover a target, launch or connect, observe, interact, verify, capture evidence, and clean up."]
+    verifications: ["test/application-control/service.test.mjs","test/application-control/cli-control.test.mjs","test/application-control/browser-control.test.mjs","test/application-control/playwright-driver.test.mjs","test/application-control/composition.test.mjs","test/plugin/application-control-tool.test.mjs"]
+  - id: "opencode-plugin-adapter"
+    name: "OpenCode plugin adapter"
+    summary: "Registers the cardinal agent, commands, bundled Skills, and optional MCP servers in OpenCode without changing the default agent."
+    certainty: "confirmed"
+    entrypoints: ["index.ts","src/index.ts","src/adapters/opencode/config-adapter.ts","src/adapters/opencode/application-control-tool.ts"]
+    components: ["OpenCodeConfigAdapter","CardinalPlugin"]
+    rules: ["Does not change default_agent.","Existing agent, command, Skill, and MCP entries are preserved.","MCP servers are never launched or probed during plugin configuration."]
+    flows: ["OpenCode loads the package entrypoint, the config hook registers the profile, and the user selects cardinal or runs a /cardinal-* command."]
+    verifications: ["test/plugin/plugin-entrypoint.test.mjs","test/plugin/config-adapter.test.mjs","test/plugin/package-shape.test.mjs","test/plugin/application-control-tool.test.mjs"]
+  - id: "verification-workflows"
+    name: "Verification workflows"
+    summary: "Layers deterministic checks, runtime verification, formal verification, statechart visualization, and evidence reporting into project Skills."
+    certainty: "confirmed"
+    entrypoints: ["skills/create-verification-skill/SKILL.md","skills/maintain-verification-skill/SKILL.md","skills/create-formal-verification-skill/SKILL.md","skills/maintain-formal-verification-skill/SKILL.md","skills/statechart/SKILL.md","skills/show-me-your-work/SKILL.md"]
+    components: ["create-verification-skill","maintain-verification-skill","create-formal-verification-skill","maintain-formal-verification-skill","statechart","show-me-your-work"]
+    rules: ["Deterministic checks and tests come first, runtime verification second, and formal verification only for the parts that need it.","A stale or broken check is classified as drift or a real bug before it is changed."]
+    flows: ["Create or maintain a verification Skill, drive the app for runtime evidence, and model-check the risky property formally."]
+    verifications: ["test/skills/skill-format.test.mjs"]
+  - id: "feedback-learning"
+    name: "Feedback and learning"
+    summary: "Routes a correction or retrospective to the hardest enforceable guard: CI, lint, AGENTS.md, a Skill, or memory."
+    certainty: "confirmed"
+    entrypoints: ["skills/correct/SKILL.md","skills/learn/SKILL.md","skills/encode-learning/SKILL.md","skills/principle-registry/SKILL.md"]
+    components: ["correct","learn","encode-learning","principle-registry"]
+    rules: ["A correction becomes a regression test or a durable guard, not just an acknowledgement.","Global rules are never changed silently."]
+    flows: ["Correction or retrospective, then a verified learning, then the hardest enforceable destination."]
+    verifications: ["test/skills/skill-format.test.mjs"]
+  - id: "project-enforcement"
+    name: "Project enforcement"
+    summary: "Enforces Skill format and behavior through the lint script, CI, and the dependency-free Node test suite."
+    certainty: "confirmed"
+    entrypoints: ["scripts/lint-skills.mjs",".github/workflows/ci.yml","package.json"]
+    components: ["SkillLint","CI"]
+    rules: ["npm run lint and npm test must pass before merge.","CI runs lint and tests on every pull request."]
+    flows: ["Pull request, then CI lint and test, then a mergeable branch."]
+    verifications: ["test/skills/lint-skills.test.mjs","test/skills/skill-format.test.mjs"]
+  - id: "skill-behavior-eval"
+    name: "Skill behavior eval runner"
+    summary: "Automated behavior evals for Skills: no runner executes the eval cases today."
+    certainty: "pending"
+    entrypoints: []
+    components: []
+    rules: ["No eval runner executes evals/unslop/cases.yaml; the skill-eval Skill defines the method but is not automated."]
+    flows: ["Skill edit, then eval cases, then with/without arms, then a keep/revise/revert verdict (not yet automated)."]
+    verifications: []
+  - id: "static-typecheck"
+    name: "Static typecheck"
+    summary: "Static TypeScript typechecking: the repository has no tsconfig or tsc step."
+    certainty: "pending"
+    entrypoints: []
+    components: []
+    rules: ["No tsconfig.json exists and no tsc step runs in lint, tests, or CI; .ts files execute through Node type stripping."]
+    flows: []
+    verifications: []
