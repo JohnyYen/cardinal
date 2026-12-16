@@ -20,6 +20,7 @@ Use when the user asks what functionality a product offers, where a feature is i
 - Reference components, entrypoints, rules, flows, and verifications without duplicating source documentation.
 - Label each feature `confirmed`, `inferred`, or `pending`; never present an inference as confirmed.
 - Load and update selectively; do not inject the entire map into context.
+- When no feature-map tool is registered, edit `feature-map.yaml` directly under `references/schema.md` and validate it with the project's parser or test; never pretend a `create`, `query`, `update`, or `validate` operation ran.
 - CodeGraph is optional and complementary: the map explains function, CodeGraph explains code structure.
 
 ## Decision Gates
