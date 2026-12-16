@@ -23,6 +23,7 @@ Use when a task needs to launch, observe, interact with, verify, or capture evid
 - Bound every CLI/TUI process with a timeout, capture exit state, and clean up the session.
 - Treat screenshots, transcripts, and observations as evidence; never claim a behavior passed without an observed result.
 - Record the exact target, command, and environment with every piece of evidence.
+- When an observed failure is deterministic, capture the smallest reproduction command and hand it to the project's test suite or verification Skill; keep the evidence bounded and the session cleaned up.
 - Feature Map identifies functionality; Application Control executes and verifies it. Do not duplicate the Map.
 - Launch only local project commands or explicitly requested targets; do not open external pages or services without user intent.
 
@@ -47,7 +48,7 @@ Use when a task needs to launch, observe, interact with, verify, or capture evid
 
 ## Output Contract
 
-Return the target, session, operations attempted, observed output or evidence, verification result, and any unsupported or unverified capability.
+Return the target, session, operations attempted, observed output or evidence, verification result, the smallest reproduction command for any deterministic failure, and any unsupported or unverified capability.
 
 ## References
 
