@@ -107,7 +107,8 @@ const commands: readonly RuntimeCommandRegistration[] = Object.freeze([
     template: [
       "Inspect the current project and report whether CARDINAL project initialization is ready.",
       "Check for the project-root `specs/` lifecycle directories and `feature-map.yaml` only as read-only observations.",
-      "Do not create or modify files; their formats and lifecycle operations are not implemented yet.",
+      "Do not create or modify files; project initialization remains read-only in this phase.",
+      "Spec Manager and Feature Map operations are implemented and exposed as `/cardinal-spec` and `/cardinal-feature-map`.",
       "Do not initialize CodeGraph automatically; treat it as optional.",
       "Additional user focus: $ARGUMENTS",
     ].join("\n"),
