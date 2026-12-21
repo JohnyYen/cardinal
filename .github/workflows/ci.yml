@@ -21,5 +21,7 @@ jobs:
           node-version: 24
       - name: Lint Skills
         run: npm run lint
+      - name: Check Skill evals
+        run: npm run eval:check
       - name: Run tests
         run: npm test
