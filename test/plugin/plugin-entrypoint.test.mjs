@@ -25,3 +25,17 @@ test("plugin options can pass explicit MCP configuration through the adapter", a
 
   assert.deepEqual(config.mcp.engram, mcp.engram)
 })
+
+test("plugin options flow model configuration through the Model Registry", async () => {
+  const models = {
+    interpretation: { id: "interpreter", providerId: "provider-a" },
+    execution: { id: "executor", providerId: "provider-b" },
+  }
+  const hooks = await cardinalPlugin({}, { models })
+  const config = {}
+
+  await hooks.config(config)
+
+  assert.equal(config.agent.cardinal.model, "provider-b/executor")
+  assert.equal(config.command.cardinal.model, "provider-a/interpreter")
+})

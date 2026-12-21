@@ -82,15 +82,24 @@ features:
     rules: ["UI/Browser requires an injected driver; without one it reports DRIVER_UNAVAILABLE.","Desktop and Mobile adapters are not implemented.","CLI/TUI sessions are bounded, timed out, evidenced, and cleaned up."]
     flows: ["Discover a target, launch or connect, observe, interact, verify, capture evidence, and clean up."]
     verifications: ["test/application-control/service.test.mjs","test/application-control/cli-control.test.mjs","test/application-control/browser-control.test.mjs","test/application-control/playwright-driver.test.mjs","test/application-control/composition.test.mjs","test/plugin/application-control-tool.test.mjs"]
+  - id: "model-registry"
+    name: "Model Registry and runtime model selection"
+    summary: "Registers models with task types and capabilities, resolves interpretation and execution needs independently, and maps resolved selections into OpenCode agent and command model references."
+    certainty: "confirmed"
+    entrypoints: ["src/core/model/registry.ts","src/core/model/selection.ts","src/adapters/opencode/model-adapter.ts","src/adapters/opencode/config-adapter.ts"]
+    components: ["ModelRegistry","ModelSelector","OpenCodeModelPlan"]
+    rules: ["Model selection stays runtime-independent in the core; only the OpenCode adapter formats provider/model references.","Interpretation and execution resolve independently, and an unconfigured need leaves the existing OpenCode model untouched.","A missing, invalid, ambiguous, or conflicting model configuration is reported as unresolved instead of guessed.","An explicit OpenCode model setting is never overridden by plugin model options."]
+    flows: ["Plugin options declare a model per task need, the Model Registry resolves each need, and the adapter applies interpretation to the /cardinal command and execution to the cardinal agent."]
+    verifications: ["test/core/model-registry.test.mjs","test/core/model-selection.test.mjs","test/plugin/model-adapter.test.mjs","test/plugin/config-adapter.test.mjs","test/plugin/plugin-entrypoint.test.mjs"]
   - id: "opencode-plugin-adapter"
     name: "OpenCode plugin adapter"
-    summary: "Registers the cardinal agent, commands, bundled Skills, and optional MCP servers in OpenCode without changing the default agent."
+    summary: "Registers the cardinal agent, commands, bundled Skills, optional MCP servers, and resolved model settings in OpenCode without changing the default agent."
     certainty: "confirmed"
-    entrypoints: ["index.ts","src/index.ts","src/adapters/opencode/config-adapter.ts","src/adapters/opencode/application-control-tool.ts"]
-    components: ["OpenCodeConfigAdapter","CardinalPlugin"]
-    rules: ["Does not change default_agent.","Existing agent, command, Skill, and MCP entries are preserved.","MCP servers are never launched or probed during plugin configuration."]
-    flows: ["OpenCode loads the package entrypoint, the config hook registers the profile, and the user selects cardinal or runs a /cardinal-* command."]
-    verifications: ["test/plugin/plugin-entrypoint.test.mjs","test/plugin/config-adapter.test.mjs","test/plugin/package-shape.test.mjs","test/plugin/application-control-tool.test.mjs"]
+    entrypoints: ["index.ts","src/index.ts","src/adapters/opencode/config-adapter.ts","src/adapters/opencode/model-adapter.ts","src/adapters/opencode/application-control-tool.ts"]
+    components: ["OpenCodeConfigAdapter","CardinalPlugin","OpenCodeModelPlan"]
+    rules: ["Does not change default_agent.","Existing agent, command, Skill, MCP, and model entries are preserved.","MCP servers are never launched or probed during plugin configuration.","Model configuration is optional; without it the existing OpenCode model selection is preserved."]
+    flows: ["OpenCode loads the package entrypoint, the config hook registers the profile and any resolved models, and the user selects cardinal or runs a /cardinal-* command."]
+    verifications: ["test/plugin/plugin-entrypoint.test.mjs","test/plugin/config-adapter.test.mjs","test/plugin/model-adapter.test.mjs","test/plugin/package-shape.test.mjs","test/plugin/application-control-tool.test.mjs"]
   - id: "verification-workflows"
     name: "Verification workflows"
     summary: "Layers deterministic checks, runtime verification, formal verification, statechart visualization, and evidence reporting into project Skills."

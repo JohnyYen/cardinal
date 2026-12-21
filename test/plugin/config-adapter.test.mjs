@@ -102,3 +102,60 @@ test("cardinal-init initializes idempotently and keeps CodeGraph optional", () =
   assert.doesNotMatch(template, /read-only/)
   assert.equal(config.mcp, undefined)
 })
+
+test("applies resolved model needs to the cardinal agent and /cardinal command", () => {
+  const config = {}
+  const options = {
+    models: {
+      interpretation: { id: "interpreter", providerId: "provider-a" },
+      execution: { id: "executor", providerId: "provider-b", capabilities: ["code-generation"] },
+    },
+  }
+
+  applyCardinalConfig(config, "/package/cardinal", options)
+
+  assert.equal(config.agent.cardinal.model, "provider-b/executor")
+  assert.equal(config.command.cardinal.model, "provider-a/interpreter")
+  assert.match(config.command["cardinal-status"].template, /interpretation=provider-a\/interpreter/)
+  assert.match(config.command["cardinal-status"].template, /execution=provider-b\/executor/)
+})
+
+test("leaves model fields unset when no model configuration is supplied", () => {
+  const config = {}
+
+  applyCardinalConfig(config, "/package/cardinal")
+
+  assert.equal(config.agent.cardinal.model, undefined)
+  assert.equal(config.command.cardinal.model, undefined)
+  assert.match(config.command["cardinal-status"].template, /No models are configured/)
+})
+
+test("preserves explicit OpenCode model settings over plugin model options", () => {
+  const config = {
+    agent: { cardinal: { model: "user/agent-model" } },
+    command: { cardinal: { template: "User-owned command", model: "user/command-model" } },
+  }
+
+  applyCardinalConfig(config, "/package/cardinal", {
+    models: {
+      interpretation: { id: "interpreter", providerId: "provider-a" },
+      execution: { id: "executor", providerId: "provider-b" },
+    },
+  })
+
+  assert.equal(config.agent.cardinal.model, "user/agent-model")
+  assert.equal(config.command.cardinal.model, "user/command-model")
+})
+
+test("reports unresolved model configuration in /cardinal-status without applying it", () => {
+  const config = {}
+
+  applyCardinalConfig(config, "/package/cardinal", {
+    models: { interpretation: { id: "same", providerId: "a" }, execution: { id: "same", providerId: "b" } },
+  })
+
+  assert.equal(config.agent.cardinal.model, undefined)
+  assert.equal(config.command.cardinal.model, undefined)
+  assert.match(config.command["cardinal-status"].template, /unresolved/)
+  assert.match(config.command["cardinal-status"].template, /conflicting providers/)
+})

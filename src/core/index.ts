@@ -1,6 +1,7 @@
 export * from "./result.ts"
 export * from "./profile/registry.ts"
 export * from "./model/registry.ts"
+export * from "./model/selection.ts"
 export * from "./execution/snapshot.ts"
 export * from "./execution/state.ts"
 export * from "./execution/recovery.ts"
