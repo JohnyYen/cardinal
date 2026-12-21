@@ -1,6 +1,6 @@
 {
   "name": "opencode-cardinal",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A portable engineering intelligence core for OpenCode",
   "type": "module",
   "main": "./index.ts",
