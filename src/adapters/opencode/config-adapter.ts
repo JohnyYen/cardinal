@@ -225,8 +225,8 @@ export function applyCardinalConfig(
   const models = planOpenCodeModels(options.models)
   const adapter = new OpenCodeConfigAdapter(config, packageRoot)
   adapter.registerAgent(cardinalAgent)
-  adapter.registerModelSelection(models)
   for (const command of cardinalCommands(models)) adapter.registerCommand(command)
+  adapter.registerModelSelection(models)
   adapter.registerSkillSource({ id: "engineering-workflow", location: "skills" })
   adapter.registerOptionalMcp(options.mcp)
   return config

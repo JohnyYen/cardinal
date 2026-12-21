@@ -147,6 +147,53 @@ test("preserves explicit OpenCode model settings over plugin model options", () 
   assert.equal(config.command.cardinal.model, "user/command-model")
 })
 
+test("keeps the registered /cardinal command and agent fields when model selection applies", () => {
+  const baseline = applyCardinalConfig({}, "/package/cardinal")
+  const config = {}
+
+  applyCardinalConfig(config, "/package/cardinal", {
+    models: {
+      interpretation: { id: "interpreter", providerId: "provider-a" },
+      execution: { id: "executor", providerId: "provider-b" },
+    },
+  })
+
+  assert.equal(config.command.cardinal.template, "$ARGUMENTS")
+  assert.equal(config.command.cardinal.description, baseline.command.cardinal.description)
+  assert.equal(config.command.cardinal.agent, "cardinal")
+  assert.equal(config.command.cardinal.model, "provider-a/interpreter")
+  assert.deepEqual(config.command.cardinal, { ...baseline.command.cardinal, model: "provider-a/interpreter" })
+
+  assert.equal(config.agent.cardinal.mode, "primary")
+  assert.equal(config.agent.cardinal.prompt, baseline.agent.cardinal.prompt)
+  assert.equal(config.agent.cardinal.model, "provider-b/executor")
+  assert.deepEqual(config.agent.cardinal, { ...baseline.agent.cardinal, model: "provider-b/executor" })
+})
+
+test("adds a model to a user-owned /cardinal command without replacing its fields", () => {
+  const config = { command: { cardinal: { template: "User-owned command", description: "Mine" } } }
+
+  applyCardinalConfig(config, "/package/cardinal", {
+    models: { interpretation: { id: "interpreter", providerId: "provider-a" } },
+  })
+
+  assert.equal(config.command.cardinal.template, "User-owned command")
+  assert.equal(config.command.cardinal.description, "Mine")
+  assert.equal(config.command.cardinal.model, "provider-a/interpreter")
+})
+
+test("adds a model to a user-owned cardinal agent without replacing its fields", () => {
+  const config = { agent: { cardinal: { description: "User-owned agent", prompt: "Keep me" } } }
+
+  applyCardinalConfig(config, "/package/cardinal", {
+    models: { execution: { id: "executor", providerId: "provider-b" } },
+  })
+
+  assert.equal(config.agent.cardinal.description, "User-owned agent")
+  assert.equal(config.agent.cardinal.prompt, "Keep me")
+  assert.equal(config.agent.cardinal.model, "provider-b/executor")
+})
+
 test("reports unresolved model configuration in /cardinal-status without applying it", () => {
   const config = {}
 
