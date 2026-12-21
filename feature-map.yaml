@@ -19,6 +19,15 @@ features:
     rules: ["A Skill loads only when its description matches the task; the catalog is never injected wholesale.","Dependency resolution fails on cycles, unknown dependencies, and profile mismatches."]
     flows: ["An intent tag set is resolved into matching Skills plus their prerequisites."]
     verifications: ["test/core/skill-registry.test.mjs","test/core/engineering-skill-catalog.test.mjs","test/skills/catalog.test.mjs","test/skills/skill-format.test.mjs"]
+  - id: "orchestration"
+    name: "Orchestration"
+    summary: "Builds dynamic work graphs from a request, selects agents by capability and context, schedules dependency waves, and consolidates results with retry, approval, and evidence gates."
+    certainty: "confirmed"
+    entrypoints: ["src/core/orchestration/index.ts","src/core/orchestration/graph-builder.ts","src/core/orchestration/orchestrator.ts","src/core/orchestration/consolidation.ts","src/core/orchestration/retry.ts","src/core/orchestration/approval.ts","src/core/orchestration/execution.ts"]
+    components: ["Orchestrator","RetryTracker","buildWorkGraph","consolidateWorkGraph","checkExecutionApproval","toExecutionSnapshot"]
+    rules: ["A single work unit is planned when it can solve the request reliably; extra units need complexity, ambiguity, or risk to justify them.","Retries with the same mechanism stop at three attempts, then escalate.","A task is complete only when every done predicate and required evidence passes and no contradictions remain.","Graph, unit, and execution approval decisions come from the shared PolicyPort.","Execution state is projected into the shared snapshot contract instead of a second state model."]
+    flows: ["Request, analysis, work-unit drafts, agent selection, dependency waves, ready units, results, consolidation, completion."]
+    verifications: ["test/core/orchestration-graph.test.mjs","test/core/orchestration-retry.test.mjs","test/core/orchestration-consolidation.test.mjs","test/core/orchestration-approval.test.mjs","test/core/orchestration-execution.test.mjs","test/core/orchestrator.test.mjs"]
   - id: "spec-manager"
     name: "Spec Manager"
     summary: "Manages the project-root spec lifecycle with documents, validation, transitions, an event journal, and Git-verified integration."
