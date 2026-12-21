@@ -52,6 +52,12 @@ Recorded outputs go under `evals/<skill>/runs/<case-id>/{with,without}/run-<n>.m
 
 The project-root `feature-map.yaml` is a compact functional index: each feature lists its certainty plus references to entrypoints, components, rules, flows, and verifications. The `feature-map` Skill supports `create`, `query`, `update`, and `validate`. It complements CodeGraph rather than replacing it; neither is mandatory for the other.
 
+## Project initialization
+
+Project initialization is separate from plugin installation. `/cardinal-init` prepares the current project root by creating the Spec Manager lifecycle layout (`specs/01-new`, `specs/02-specifying`, `specs/03-in-progress`, `specs/04-integrated`) and a minimal valid `feature-map.yaml` when it is missing. It is idempotent: existing files and directories are never overwritten, and a re-run reports what already existed. It writes only inside the project root and does not change global configuration, Engram, CodeGraph, or another project. CodeGraph initialization stays a separate explicit step.
+
+The same operation is available to embedders as `initializeProject(projectRoot, { projectName })` in `src/adapters/fs/project-initializer.ts`.
+
 ## CodeGraph
 
 CodeGraph is an optional structural code-intelligence integration. CARDINAL detects the `codegraph` CLI or MCP tool, checks whether the project index exists, queries it when available, and otherwise falls back to native file search. It never builds a second indexer and never initializes a project implicitly. On OpenCode 1.19.5 the tested CLI is CodeGraph 1.6.2; this repository has no `.codegraph/` index yet. To index it explicitly, run `codegraph init -y /path/to/project` (or the equivalent MCP operation) when you want that project-local state.

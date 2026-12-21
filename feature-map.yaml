@@ -46,6 +46,15 @@ features:
     rules: ["Exactly one feature-map.yaml at the project root; never .engineering/.","Certainty is explicit as confirmed, inferred, or pending; a confirmed feature needs at least one entrypoint or component."]
     flows: ["create then validate","query by certainty or text","update one feature then validate"]
     verifications: ["test/feature-map/manager.test.mjs","test/feature-map/yaml.test.mjs","test/feature-map/project-map.test.mjs"]
+  - id: "project-initialization"
+    name: "Project initialization"
+    summary: "Prepares a project root for CARDINAL by creating the Spec Manager lifecycle layout and a minimal valid Feature Map only when missing, idempotently."
+    certainty: "confirmed"
+    entrypoints: ["src/adapters/fs/project-initializer.ts","src/adapters/opencode/config-adapter.ts"]
+    components: ["initializeProject","SpecFileStore","FeatureMapService"]
+    rules: ["Never overwrites an existing file or directory; a re-run reports what already exists.","Writes only inside the project root and never touches global configuration, Engram, or CodeGraph.","Does not initialize CodeGraph automatically."]
+    flows: ["Resolve and validate the project root, ensure the spec lifecycle layout, create feature-map.yaml only when missing, and report created versus existing entries."]
+    verifications: ["test/project/project-initializer.test.mjs","test/plugin/config-adapter.test.mjs"]
   - id: "memory-manager"
     name: "Memory Manager with optional Engram adapter"
     summary: "Scopes durable memories as global, project, or spec, and delegates persistence to Engram when the provider is available."

@@ -84,15 +84,21 @@ test("does not create MCP configuration without explicit plugin options", () => 
   assert.equal(config.mcp, undefined)
 })
 
-test("keeps cardinal-init read-only and CodeGraph optional", () => {
+test("cardinal-init initializes idempotently and keeps CodeGraph optional", () => {
   const config = {}
 
   applyCardinalConfig(config, "/package/cardinal")
 
   const template = config.command["cardinal-init"].template
   assert.match(template, /current project/)
-  assert.match(template, /read-only observations/)
-  assert.match(template, /Do not create or modify files/)
+  assert.match(template, /specs\/01-new/)
+  assert.match(template, /specs\/02-specifying/)
+  assert.match(template, /specs\/03-in-progress/)
+  assert.match(template, /specs\/04-integrated/)
+  assert.match(template, /feature-map\.yaml/)
+  assert.match(template, /Never overwrite an existing file or directory/)
+  assert.match(template, /only inside the project root/)
   assert.match(template, /Do not initialize CodeGraph automatically/)
+  assert.doesNotMatch(template, /read-only/)
   assert.equal(config.mcp, undefined)
 })
