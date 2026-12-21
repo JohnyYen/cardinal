@@ -93,22 +93,22 @@ features:
     verifications: ["test/skills/skill-format.test.mjs"]
   - id: "project-enforcement"
     name: "Project enforcement"
-    summary: "Enforces Skill format and behavior through the lint script, CI, and the dependency-free Node test suite."
+    summary: "Enforces Skill format, eval case validity, and behavior through the lint script, CI, and the dependency-free Node test suite."
     certainty: "confirmed"
-    entrypoints: ["scripts/lint-skills.mjs",".github/workflows/ci.yml","package.json"]
-    components: ["SkillLint","CI"]
-    rules: ["npm run lint and npm test must pass before merge.","CI runs lint and tests on every pull request."]
-    flows: ["Pull request, then CI lint and test, then a mergeable branch."]
-    verifications: ["test/skills/lint-skills.test.mjs","test/skills/skill-format.test.mjs"]
+    entrypoints: ["scripts/lint-skills.mjs","scripts/lib/eval-cases.mjs",".github/workflows/ci.yml","package.json"]
+    components: ["SkillLint","EvalCaseValidator","CI"]
+    rules: ["npm run lint and npm test must pass before merge.","CI runs lint, eval:check, and tests on every pull request.","Eval case files are validated with the same rules the eval runner uses."]
+    flows: ["Pull request, then CI lint and eval check, then tests, then a mergeable branch."]
+    verifications: ["test/skills/lint-skills.test.mjs","test/skills/skill-format.test.mjs","test/evals/eval-cases.test.mjs"]
   - id: "skill-behavior-eval"
     name: "Skill behavior eval runner"
-    summary: "Automated behavior evals for Skills: no runner executes the eval cases today."
-    certainty: "pending"
-    entrypoints: []
-    components: []
-    rules: ["No eval runner executes evals/unslop/cases.yaml; the skill-eval Skill defines the method but is not automated."]
-    flows: ["Skill edit, then eval cases, then with/without arms, then a keep/revise/revert verdict (not yet automated)."]
-    verifications: []
+    summary: "Validates eval case files, grades code criteria from recorded runs, and reports a keep/revise/revert verdict with baseline regression detection."
+    certainty: "confirmed"
+    entrypoints: ["scripts/eval-skill.mjs","scripts/lib/eval-cases.mjs","evals/unslop/cases.yaml","skills/skill-eval/SKILL.md"]
+    components: ["EvalSkillRunner","EvalCaseValidator"]
+    rules: ["Every case runs at least 3 times per arm, keeps 2-3 holdout cases, declares an invariant, and gives every code-graded criterion a machine-readable check.","A verdict is computed only from graded runs; with no recorded runs the eval reports blocked and prints no pass rate.","Live model runs stay outside the runner: it grades recorded artifacts and can invoke an optional external runner command."]
+    flows: ["Validate cases, record or load arm outputs, grade code criteria, compare with the baseline, and report a verdict."]
+    verifications: ["test/evals/eval-cases.test.mjs","test/evals/eval-skill.test.mjs","test/skills/lint-skills.test.mjs"]
   - id: "static-typecheck"
     name: "Static typecheck"
     summary: "Static TypeScript typechecking: the repository has no tsconfig or tsc step."

@@ -25,12 +25,19 @@ test("the project Feature Map records the known pending gaps as pending", async 
 
   assert.equal(pending.ok, true)
   const ids = pending.value.map((feature) => feature.id)
-  for (const id of ["skill-behavior-eval", "static-typecheck"]) {
+  for (const id of ["static-typecheck"]) {
     assert.ok(ids.includes(id), `pending feature '${id}' is missing from feature-map.yaml`)
   }
   for (const feature of pending.value) {
     assert.equal(feature.certainty, "pending", `feature '${feature.id}' must not be presented as confirmed`)
   }
+})
+
+test("the project Feature Map records the Skill eval runner as confirmed", async () => {
+  const confirmed = await service.query({ certainty: "confirmed" })
+
+  assert.equal(confirmed.ok, true)
+  assert.ok(confirmed.value.some((feature) => feature.id === "skill-behavior-eval"))
 })
 
 test("every verification referenced by a confirmed feature exists on disk", async () => {
