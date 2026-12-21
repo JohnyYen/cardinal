@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
@@ -78,4 +78,44 @@ test("Skill lint reports violations as file:line messages", (t) => {
   ]) {
     assert.match(result.stderr, expected)
   }
+})
+
+test("Skill lint validates eval case files", (t) => {
+  const fixtureRoot = mkdtempSync(path.join(os.tmpdir(), "cardinal-lint-evals-"))
+  t.after(() => rmSync(fixtureRoot, { recursive: true, force: true }))
+
+  mkdirSync(path.join(fixtureRoot, "skills", "unslop"), { recursive: true })
+  writeFileSync(
+    path.join(fixtureRoot, "skills", "unslop", "SKILL.md"),
+    readFileSync(path.join(projectRoot, "skills", "unslop", "SKILL.md"), "utf8"),
+  )
+  mkdirSync(path.join(fixtureRoot, "evals", "unslop"), { recursive: true })
+  writeFileSync(
+    path.join(fixtureRoot, "evals", "unslop", "cases.yaml"),
+    [
+      "- id: E-01",
+      "  kind: output",
+      '  request: "Tighten this."',
+      "  source: |",
+      "    one two three four",
+      "  criteria:",
+      "    - id: only",
+      "      kind: objective",
+      "      question: Shorter.",
+      "      grader: code",
+      "      check:",
+      "        type: max-word-ratio",
+      "        ratio: 0.5",
+      "  holdout: false",
+      "  runs: 1",
+      "",
+    ].join("\n"),
+  )
+
+  const result = runLint(fixtureRoot)
+
+  assert.equal(result.status, 1)
+  assert.equal(result.stdout, "")
+  assert.match(result.stderr, /evals\/unslop\/cases\.yaml:1: .*runs >= 3/)
+  assert.match(result.stderr, /evals\/unslop\/cases\.yaml:1: .*at least one invariant/)
 })
