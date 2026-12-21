@@ -122,21 +122,31 @@ Models can be declared per task need and are resolved through the core Model Reg
 
 ## Publishing
 
-Publishing is automated by `.github/workflows/publish.yml` and gated on the full lint and test suite plus a package-content check.
+Publishing is automated by [`.github/workflows/publish.yml`](./.github/workflows/publish.yml). A GitHub Release publication, or a manual `workflow_dispatch` with dry-run disabled, runs the full lint and test suite, checks the package contents and release assumptions, then publishes with npm provenance.
 
 One-time setup by the package owner:
 
-- Configure npm Trusted Publishing for `opencode-cardinal` with GitHub owner `JohnyYen`, repository `cardinal`, workflow `publish.yml`, environment `npm`. No npm token is stored in the repository.
-- Optionally add required reviewers to the `npm` environment in GitHub so a publish needs approval.
-- If Trusted Publishing is not enabled, add an `NPM_TOKEN` secret and set `NODE_AUTH_TOKEN` on the publish step instead.
+1. On npmjs.com, open the `opencode-cardinal` package settings and add a GitHub Actions Trusted Publisher with owner `JohnyYen`, repository `cardinal`, workflow filename `publish.yml`, and environment `npm`. Allow its `npm publish` action: staged publishing is always allowed, but this workflow publishes directly.
+2. Optionally add required reviewers to the `npm` environment in GitHub so every publish waits for approval.
+3. If Trusted Publishing cannot be used, add an `NPM_TOKEN` secret and wire it into the publish step (`env: NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`). The checked-in workflow authenticates with OIDC only, so adding the secret alone changes nothing. No npm token is stored in the repository.
 
-To publish:
+Release checklist:
 
-1. Bump the version with `npm version patch|minor|major` and push the commit and tag.
-2. Create a GitHub Release for the `v<version>` tag.
-3. The workflow checks that the tag matches `package.json`, refuses to republish an existing version, and runs `npm publish --access public --provenance`.
+1. From a clean tree, confirm `npm test`, `npm run lint`, and `npm run release:check` pass. `npm run release:check -- v<version>` additionally verifies the intended tag. `npm run pack:dry-run` shows the files that will ship.
+2. Bump the version with `npm version patch|minor|major`. It writes `package.json`, commits, and creates the `v<version>` tag; push the commit and tag (for example `git push && git push origin v<version>`).
+3. Create a GitHub Release for that exact `v<version>` tag. The tag push alone does not publish; the Release event does.
+4. Approve the `npm` environment deployment if reviewers are configured.
+5. Verify the result after the workflow finishes:
 
-A manual `workflow_dispatch` run defaults to `dry-run: true` (verify and pack only); set it to false only when you intend to publish. Do not run `npm publish` from a workstation.
+   ```sh
+   npm view "opencode-cardinal@<version>" version dist.tarball
+   npm view opencode-cardinal dist-tags
+   npm audit signatures   # in a project that installed the package
+   ```
+
+Stable versions publish under `latest`; prerelease versions publish under `next`, so `npm install opencode-cardinal` is never moved by a prerelease. A manual `workflow_dispatch` run defaults to `dry-run: true` (verify and pack only); set it to false only when you intend to publish. A published npm version cannot be replaced: deprecate a bad release and publish a patch. Do not run `npm publish` from a workstation.
+
+The workflow uses Node 24. Trusted Publishing needs Node 22.14 or newer and npm CLI 11.5.1 or newer.
 
 ## License
 

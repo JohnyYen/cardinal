@@ -127,6 +127,15 @@ features:
     rules: ["npm run lint and npm test must pass before merge.","CI runs lint, eval:check, and tests on every pull request.","Eval case files are validated with the same rules the eval runner uses."]
     flows: ["Pull request, then CI lint and eval check, then tests, then a mergeable branch."]
     verifications: ["test/skills/lint-skills.test.mjs","test/skills/skill-format.test.mjs","test/evals/eval-cases.test.mjs"]
+  - id: "release-preflight"
+    name: "Release preflight"
+    summary: "Checks offline that the package version matches the intended tag, the tarball ships only the entrypoint, source, Skills, README, and PRD, and the publish workflow and README keep the Trusted Publishing assumptions."
+    certainty: "confirmed"
+    entrypoints: ["scripts/release-check.mjs",".github/workflows/publish.yml","package.json"]
+    components: ["ReleaseCheck","PublishWorkflow"]
+    rules: ["A release tag must be exactly v<package.json version>.","A prerelease publishes under the next dist-tag, never latest.","The tarball never ships tests, evals, fixtures, specs, scripts, ODD docs, or workflows."]
+    flows: ["Version and tag, package contents, workflow mechanics, README instructions, then a pass or a listed failure."]
+    verifications: ["test/plugin/release-check.test.mjs"]
   - id: "skill-behavior-eval"
     name: "Skill behavior eval runner"
     summary: "Validates eval case files, grades code criteria from recorded runs, and reports a keep/revise/revert verdict with baseline regression detection."

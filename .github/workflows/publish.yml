@@ -35,6 +35,8 @@ jobs:
         run: npm test
       - name: Check package contents
         run: npm pack --dry-run --ignore-scripts
+      - name: Check release assumptions
+        run: npm run release:check
 
   publish:
     name: Publish to npm
@@ -71,4 +73,8 @@ jobs:
             exit 1
           fi
       - name: Publish with provenance
-        run: npm publish --access public --provenance
+        run: |
+          VERSION=$(npm pkg get version | tr -d '"')
+          CORE=${VERSION%%+*}
+          if [[ "$CORE" == *-* ]]; then TAG=next; else TAG=latest; fi
+          npm publish --access public --provenance --tag "$TAG"

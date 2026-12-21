@@ -18,6 +18,7 @@
     "eval:check": "node scripts/eval-skill.mjs --all --strict",
     "test": "node --test",
     "pack:dry-run": "npm pack --dry-run --ignore-scripts --offline",
+    "release:check": "node scripts/release-check.mjs",
     "prepublishOnly": "npm test"
   },
   "keywords": [
