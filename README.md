@@ -93,6 +93,33 @@ Existing Engram and CodeGraph entries are preserved. A server may be supplied th
 
 MCP entries are optional; CARDINAL does not launch or probe servers during plugin configuration. CodeGraph remains optional and project initialization remains separate from plugin installation.
 
+## Model configuration
+
+Models can be declared per task need and are resolved through the core Model Registry (`src/core/model/registry.ts` and `src/core/model/selection.ts`). Interpretation and execution are configured independently (PRD §4.6, FR-023). OpenCode runs one model per agent run, so the two needs map to CARDINAL's two runtime surfaces: `interpretation` sets the model for the `/cardinal` command and `execution` sets the model for the `cardinal` agent.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": [
+    [
+      "opencode-cardinal",
+      {
+        "models": {
+          "interpretation": { "id": "claude-haiku-4-5", "providerId": "anthropic" },
+          "execution": {
+            "id": "claude-sonnet-4-5",
+            "providerId": "anthropic",
+            "capabilities": ["code-generation"]
+          }
+        }
+      }
+    ]
+  ]
+}
+```
+
+`id` and `providerId` are required; `capabilities` is optional metadata used by registry resolution. A resolved model is formatted as OpenCode's `providerId/id` reference. Model configuration is optional: without it, CARDINAL leaves OpenCode's existing model selection untouched. An entry that is invalid, ambiguous, or declares the same model ID with different providers is reported as unresolved by `/cardinal-status` and is not applied. Explicit `model` values already present in `opencode.json` are preserved.
+
 ## Publishing
 
 Publishing is automated by `.github/workflows/publish.yml` and gated on the full lint and test suite plus a package-content check.
