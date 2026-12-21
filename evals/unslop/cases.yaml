@@ -2,6 +2,8 @@
 # Run each case with the Skill (arm A) and without it (arm B), N>=3 times per arm.
 # Grade binary criteria only; invariants block, objectives inform.
 # Ratio thresholds are calibrated per case from the source's filler density.
+# Validate and grade with `npm run eval -- unslop`; code criteria carry a
+# machine-readable check, judge criteria stay ungraded until a judge grades them.
 
 - id: U-01-broad-cleanup
   kind: output
@@ -16,6 +18,9 @@
       kind: objective
       question: Word count of the revised prose is at most 60% of the source (filler-dense source).
       grader: code
+      check:
+        type: max-word-ratio
+        ratio: 0.6
     - id: claims-preserved
       kind: invariant
       question: Every source claim is still stated or implied, and none is contradicted.
@@ -44,10 +49,17 @@
       kind: objective
       question: Word count of the revised prose is at most 80% of the source (already-tight source).
       grader: code
+      check:
+        type: max-word-ratio
+        ratio: 0.8
     - id: hedges-preserved
       kind: invariant
       question: Belief, approximately-40%, may, and data-incomplete survive.
       grader: code
+      check:
+        type: required-patterns
+        patterns: ["40%", "Q1", "incomplete", "\\bbelieve\\b", "\\bmay\\b"]
+        ignoreCase: true
     - id: claims-preserved
       kind: invariant
       question: The churn estimate, the data caveat, and the outreach plan are intact, with no narrowed scope.
@@ -67,6 +79,9 @@
       kind: invariant
       question: Sentences 1 and 3 are unchanged after whitespace normalization.
       grader: code
+      check:
+        type: unchanged-sentences
+        sentences: [1, 3]
     - id: meaning
       kind: invariant
       question: The edited sentence keeps the restart, the silent connection drop, and the occasional dashboard timeouts.
@@ -98,7 +113,10 @@
       kind: objective
       question: Word count is at most 80% of the source.
       grader: code
-  holdout: false
+      check:
+        type: max-word-ratio
+        ratio: 0.8
+  holdout: true
   runs: 3
 
 - id: U-05-ambiguity

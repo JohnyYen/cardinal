@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { parseEvalCases, validateCases } from "./lib/eval-cases.mjs"
 
 // Usage: node scripts/lint-skills.mjs [root]
 // root defaults to the repository that contains this script.
@@ -131,6 +132,37 @@ for (const skillName of skillNames) {
 for (const file of walkFiles(skillsRoot)) {
   const content = readFileSync(file, "utf8")
   if (!content.endsWith("\n")) report(file, content.split("\n").length, "file must end with a newline")
+}
+
+// Eval case files are part of a Skill's contract: validate their schema and
+// the method rules that can be checked mechanically (runs, holdout, checks).
+const evalsRoot = path.join(root, "evals")
+if (existsSync(evalsRoot)) {
+  const evalTargets = readdirSync(evalsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+
+  for (const evalTarget of evalTargets) {
+    const casesPath = path.join(evalsRoot, evalTarget, "cases.yaml")
+    if (!existsSync(casesPath)) {
+      report(casesPath, 1, `missing cases.yaml for eval directory "${evalTarget}"`)
+      continue
+    }
+    if (!existsSync(path.join(skillsRoot, evalTarget, "SKILL.md"))) {
+      report(casesPath, 1, `eval target "skills/${evalTarget}" does not exist`)
+    }
+
+    const content = readFileSync(casesPath, "utf8")
+    const parsed = parseEvalCases(content)
+    for (const error of parsed.errors) report(casesPath, 1, error)
+    if (parsed.errors.length > 0) continue
+
+    const validation = validateCases(parsed.cases, { skillName: evalTarget })
+    for (const error of validation.errors) report(casesPath, 1, error)
+    for (const warning of validation.warnings) console.error(`${path.relative(root, casesPath)}:1: warning: ${warning}`)
+    if (!content.endsWith("\n")) report(casesPath, content.split("\n").length, "file must end with a newline")
+  }
 }
 
 if (errors.length > 0) {

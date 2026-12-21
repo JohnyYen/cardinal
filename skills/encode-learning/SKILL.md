@@ -32,7 +32,7 @@ Use when a correction, failure, review comment, or retrospective produces a lear
 | Learning | Destination (hardest first) |
 | --- | --- |
 | The mistake came from a representable invalid state or an easy wrong call | Code design or API change that makes it unrepresentable or impossible. |
-| The behavior is deterministic and the project has a runner | Project check: regression test, lint rule, type constraint, or CI check. Prove RED then GREEN. |
+| The behavior is deterministic and the project has a runner | Project check: regression test, lint rule, type constraint, eval case validator, or CI check. Prove RED then GREEN. |
 | The judgment cannot be checked, but applies to this project | AGENTS.md rule in the project; global only with approval. |
 | Future sessions need context that cannot be enforced | Engram memory at the narrowest scope, pointing to the hard rule when one exists. |
 | One-off, no recurrence | No destination: fix it and close it. |

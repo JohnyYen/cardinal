@@ -39,6 +39,7 @@ Use when the behavior is deterministic and the project has a runner. Kinds:
 - Regression test: assert the public behavior that was wrong.
 - Lint rule: forbid the pattern, not the person.
 - Type constraint: make the wrong value fail to type-check.
+- Eval case validator: encode a rule the eval method states in `scripts/lib/eval-cases.mjs` and prove it with a case fixture.
 - CI check: run any of the above on every change.
 
 How to add a regression test:
@@ -61,6 +62,8 @@ $ <full suite command>
 A test that passes in both states proves nothing. Never weaken the assertion to reach GREEN.
 
 Lint rule: add the narrowest rule with a message that names the replacement. Type constraint: prefer the domain type over a string. CI: one job that runs the exact command a developer runs locally.
+
+Worked example in this repository: `skill-eval` states "run each case at least 3 times per arm" and "keep 2–3 holdout cases unseen" as prose only. Both now have a project check: `scripts/lib/eval-cases.mjs` rejects `runs: 1` and warns on a holdout count outside 2–3, `scripts/lint-skills.mjs` runs that validation, and `test/evals/eval-cases.test.mjs` proves RED on an invalid case and GREEN on `evals/unslop/cases.yaml`. The Skill text keeps only the method guidance the check cannot decide.
 
 ## 3. AGENTS.md Rule
 
